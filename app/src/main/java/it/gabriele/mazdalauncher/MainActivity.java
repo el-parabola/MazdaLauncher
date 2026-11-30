@@ -144,7 +144,6 @@ public class MainActivity extends Activity {
     private final List<AppEntry> apps = new ArrayList<>();
     private SharedPreferences prefs;
     private PackageManager pm;
-    private View[] dockItems;
 
     private View drawer;
     private GridView grid;
@@ -185,7 +184,6 @@ public class MainActivity extends Activity {
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             loadApps();
-            bindDock();
             if (gridAdapter != null) gridAdapter.notifyDataSetChanged();
         }
     };
@@ -224,7 +222,6 @@ public class MainActivity extends Activity {
 
         loadApps();
         buildDock();
-        bindDock();
 
         IntentFilter f = new IntentFilter();
         f.addAction(Intent.ACTION_PACKAGE_ADDED);
@@ -1535,28 +1532,14 @@ public class MainActivity extends Activity {
     }
 
     // ---------- Dock ----------
+    /** Nel dock resta solo il pulsante "Tutte le app": le altre app si trovano nell'elenco. */
     private void buildDock() {
         LinearLayout dock = findViewById(R.id.dock);
-        LayoutInflater inf = getLayoutInflater();
-        int total = SLOTS.length + 1;
-        dockItems = new View[total];
-        for (int i = 0; i < total; i++) {
-            View item = inf.inflate(R.layout.dock_item, dock, false);
-            ImageView icon = item.findViewById(R.id.dock_icon);
-            final int idx = i;
-            if (i < SLOTS.length) {
-                icon.setImageResource(SLOTS[i].icon);
-                item.setContentDescription(SLOTS[i].label);
-                item.setOnClickListener(v -> onDockClick(idx));
-                item.setOnLongClickListener(v -> { pickApp(idx); return true; });
-            } else {
-                icon.setImageResource(R.drawable.ic_apps);
-                item.setContentDescription("Tutte le app");
-                item.setOnClickListener(v -> showDrawer());
-            }
-            dock.addView(item);
-            dockItems[i] = item;
-        }
+        View item = getLayoutInflater().inflate(R.layout.dock_item, dock, false);
+        ((ImageView) item.findViewById(R.id.dock_icon)).setImageResource(R.drawable.ic_apps);
+        item.setContentDescription("Tutte le app");
+        item.setOnClickListener(v -> showDrawer());
+        dock.addView(item);
     }
 
     private AppEntry resolveSlot(Slot s) {
@@ -1570,41 +1553,6 @@ public class MainActivity extends Activity {
         }
         if (saved.isEmpty()) return null;
         return findByComponent(ComponentName.unflattenFromString(saved));
-    }
-
-    /** Le icone senza app assegnata appaiono attenuate. */
-    private void bindDock() {
-        for (int i = 0; i < SLOTS.length; i++) {
-            dockItems[i].setAlpha(resolveSlot(SLOTS[i]) != null ? 1f : 0.4f);
-        }
-    }
-
-    private void onDockClick(int idx) {
-        if (idx == SLOT_NAV) { // il navigatore è la mappa del launcher
-            showPage(PAGE_MAP);
-            setExpanded(true);
-            return;
-        }
-        AppEntry e = resolveSlot(SLOTS[idx]);
-        if (e != null) launch(e); else pickApp(idx);
-    }
-
-    private void pickApp(int idx) {
-        final Slot s = SLOTS[idx];
-        final List<AppEntry> list = new ArrayList<>(apps);
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("App per \"" + s.label + "\"")
-                .setAdapter(new AppAdapter(list, R.layout.item_app_row), (d, which) -> {
-                    prefs.edit().putString("slot_" + s.key,
-                            list.get(which).component.flattenToString()).apply();
-                    bindDock();
-                })
-                .setNeutralButton("Svuota", (d, w) -> {
-                    prefs.edit().putString("slot_" + s.key, "").apply();
-                    bindDock();
-                })
-                .setNegativeButton("Annulla", null)
-                .show();
     }
 
     // ---------- Cassetto app ----------
