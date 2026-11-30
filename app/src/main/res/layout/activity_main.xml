@@ -85,11 +85,11 @@
             <TextClock
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-light"
+                android:fontFamily="sans-serif"
                 android:format12Hour="HH:mm"
                 android:format24Hour="HH:mm"
                 android:textColor="@color/text"
-                android:textSize="20sp" />
+                android:textSize="27sp" />
 
             <TextClock
                 android:layout_width="wrap_content"
@@ -99,7 +99,7 @@
                 android:letterSpacing="0.05"
                 android:textAllCaps="true"
                 android:textColor="@color/text_dim"
-                android:textSize="10sp" />
+                android:textSize="14sp" />
         </LinearLayout>
 
         <View
