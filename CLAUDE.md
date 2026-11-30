@@ -19,7 +19,7 @@ Launcher Android personalizzato per l'autoradio Android della Mazda 2 (2019, 1.5
 - Dopo ogni modifica: commit e push, poi controlla che il workflow Actions passi. Se fallisce, leggi il log e correggi.
 - Alza `versionCode`/`versionName` in `app/build.gradle` quando rilasci modifiche visibili.
 
-## Scelte già fatte con l'utente (versione 2, design attuale, ora v2.21)
+## Scelte già fatte con l'utente (versione 2, design attuale, ora v2.22)
 - La v1 a schede colorate è stata **scartata**: all'utente non piaceva.
 - Stile **ispirato a Mazda Connect**: fondo grafite scuro con gradiente radiale, pannelli con bordo sottile (#1FFFFFFF) e angoli da 14dp, accento **rosso Mazda #B3112E**, icone monocromatiche (#D7DBDF), testi chiari o grigi (#9AA0A6). Riferimento visivo: `anteprime/anteprima.png`.
 - Solo Java e framework Android. Dipendenze: **osmdroid 6.1.20** (mappa) e **zxing core 3.5.3** (QR code del parcheggio, scheda Parcheggio → "QR telefono"). minSdk e targetSdk 28.
@@ -34,7 +34,7 @@ Launcher Android personalizzato per l'autoradio Android della Mazda 2 (2019, 1.5
 - **Pannello sinistro a 5 schede (v2.9)**; dalla v2.19 le schede sono **bottoni-icona in cima al dock a sinistra** (prima erano tab in alto); ultima scheda ricordata in prefs `page`: Destinazioni (ricerca, Casa/Lavoro, recenti `recents` e preferiti `favs`, pressione lunga = preferito), Parcheggio (posizione GPS salvata in `park_*`, salvataggio automatico allo spegnimento schermo, "Portami all'auto"), Auto (OBD2 via dongle ELM327 Bluetooth, `ObdClient.java`, `GaugeView.java`, MAC in prefs `obd_mac`; consumo stimato dal MAF; dalla v2.17 anche **test del microfono** con `MicTest.java`: registra 5 s, mostra il livello, riascolta e dà un giudizio), Scadenze (date in prefs `svc_*`), Mappa (OSM + via corrente da Nominatim reverse). Le anteprime scelte dall'utente erano tutte e 5.
 - Cassetto "Tutte le app" (v2.17): colonne adattive, icone grandi, indice A-Z; tocco = apre l'app, pressione lunga = info app
 - Voce di navigazione (v2.18): motore Google, voce migliore, testo più fluido
-- Freccia GPS (v2.19): posizione in tempo reale, **senza interpolazione né anticipo** (l'interpolazione a 30 fps della v2.10 è stata tolta)
+- Freccia GPS (v2.22): **previsione** (dead reckoning) con velocità e direzione dell'ultimo fix, raccordo morbido (~0,3 s) al fix successivo: tempo reale e fluida. In navigazione la freccia sta **in basso al centro** (a 3/4 dell'altezza, il centro mappa è davanti all'auto), come Google Maps. (v2.19 senza interpolazione, v2.10 interpolazione in ritardo: scartate)
 - Wi-Fi (v2.19, `WifiHelper.java`, v2.21): a launcher aperto e Wi-Fi non connesso accende il Wi-Fi, scansiona e forza la connessione alla rete già salvata (l'hotspot del telefono; prima l'ultima usata, poi la più forte). Riprova ogni 6 s. Usa le API WifiManager ancora consentite con targetSdk 28; parte dopo il permesso di posizione
 - Volume e luminosità (v2.20): pannello nel tema del launcher (`btn_sys_volume`, slider, tocco sull'icona = muto o minimo/massimo), luminosità salvata e riapplicata all'avvio. Permessi: WRITE_SETTINGS, RECORD_AUDIO, Bluetooth
 - L'orologio grande non c'è più: l'utente ha scelto solo musica e mappa. Quello piccolo nel dock si può togliere se non gli piace.
@@ -48,7 +48,7 @@ Launcher Android personalizzato per l'autoradio Android della Mazda 2 (2019, 1.5
 - `anteprime/`: cartella con tutte le anteprime di design (`anteprima_snella_A..D` = proposte di layout più snello, **non ancora scelte**)
 
 ## Stato
-- Versione attuale: **v2.21** (`versionCode 28`). Tutto il lavoro è su `main` (PR #1-#12 unite), nessun commit in sospeso. Il primo passo di ogni sessione resta controllare che la build di GitHub Actions passi.
+- Versione attuale: **v2.22** (`versionCode 29`). Tutto il lavoro è su `main` (PR #1-#12 unite), nessun commit in sospeso. Il primo passo di ogni sessione resta controllare che la build di GitHub Actions passi.
 - **Mai provato sull'autoradio** (scritto senza poter testare): v2 (design Mazda Connect), v2.9 (5 schede: OBD2, salvataggio automatico del parcheggio, scadenze), v2.16-2.18 (navigazione: OSRM via TLS/http, voce TTS, mappa ruotata e suo peso sulla GPU), v2.19-2.21 (riconnessione Wi-Fi, schede nel dock, pannello volume/luminosità), test microfono e QR del parcheggio. Da verificare soprattutto: l'hotspot si riaggancia davvero? La freccia GPS è abbastanza fluida senza interpolazione?
 - Pacchetti predefiniti delle schede Telefono e Radio (com.syu.*, com.microntek.*) **ipotizzati**: vanno verificati sull'unità reale.
 - Da verificare sull'unità: la mappa scura con colori invertiti è leggibile? Il GPS dà la posizione dentro osmdroid? Il permesso di posizione viene chiesto al primo avvio.

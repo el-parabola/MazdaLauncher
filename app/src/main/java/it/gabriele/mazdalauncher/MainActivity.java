@@ -489,41 +489,82 @@ public class MainActivity extends Activity {
     private boolean following = true;
     private Double dispLat, dispLon;      // posizione mostrata
     private float dispBearing;
-    private double fromLat, fromLon, toLat, toLon;
-    private float fromBrg, toBrg;
-    private long animStart;
-    private static final long ANIM_MS = 1000;
+    // ultimo fix: la freccia viene spostata in avanti con velocità e direzione (previsione), così è in tempo reale
+    private double baseLat, baseLon;
+    private float baseSpeed, baseBrg;
+    private long baseAt;                  // elapsedRealtime a cui si riferisce il fix
+    private double corrLat, corrLon;      // scarto residuo fra vecchia e nuova posizione, che si smorza in ~0,3 s
+    private long corrAt;
+    private static final long MAX_PREDICT_MS = 3000;
 
     private final Runnable frame = new Runnable() {
         @Override
         public void run() {
             if (dispLat != null) {
-                float t = Math.min(1f, (SystemClock.uptimeMillis() - animStart) / (float) ANIM_MS);
-                dispLat = fromLat + (toLat - fromLat) * t;
-                dispLon = fromLon + (toLon - fromLon) * t;
-                float d = ((toBrg - fromBrg + 540f) % 360f) - 180f; // via più breve
-                dispBearing = (fromBrg + d * t + 360f) % 360f;
-                if (navDest != null && route != null) {
+                long now = SystemClock.elapsedRealtime();
+                double lat = baseLat, lon = baseLon;
+                if (baseSpeed > 1f) {
+                    double dist = baseSpeed * Math.min(now - baseAt, MAX_PREDICT_MS) / 1000.0; // metri
+                    double br = Math.toRadians(baseBrg);
+                    lat += Math.cos(br) * dist / 111320.0;
+                    lon += Math.sin(br) * dist / (111320.0 * Math.max(0.2, Math.cos(Math.toRadians(baseLat))));
+                }
+                double k = Math.exp(-(now - corrAt) / 300.0);
+                dispLat = lat + corrLat * k;
+                dispLon = lon + corrLon * k;
+                float db = ((baseBrg - dispBearing + 540f) % 360f) - 180f; // rotazione morbida, via più breve
+                dispBearing = (dispBearing + db * 0.3f + 360f) % 360f;
+                boolean navigating = navDest != null && route != null;
+                if (navigating) {
                     // in navigazione: mappa con la direzione di marcia in alto; dopo 12 s dal tocco riprende a seguire
                     if (!following && SystemClock.uptimeMillis() - lastTouchAt > 12_000) following = true;
                     if (following) map.setMapOrientation(-dispBearing);
                 }
-                if (following) map.getController().setCenter(new GeoPoint(dispLat, dispLon));
+                if (following) {
+                    double cLat = dispLat, cLon = dispLon;
+                    if (navigating) {
+                        // freccia in basso al centro (a 3/4 dell'altezza): il centro mappa sta davanti all'auto
+                        double mpp = 156543.03392 * Math.cos(Math.toRadians(dispLat))
+                                / Math.pow(2, map.getZoomLevelDouble());
+                        double ahead = map.getHeight() * 0.25 * mpp; // metri
+                        double br = Math.toRadians(dispBearing);
+                        cLat += Math.cos(br) * ahead / 111320.0;
+                        cLon += Math.sin(br) * ahead / (111320.0 * Math.max(0.2, Math.cos(Math.toRadians(dispLat))));
+                    }
+                    map.getController().setCenter(new GeoPoint(cLat, cLon));
+                }
                 map.invalidate();
             }
             main.postDelayed(this, 33); // ~30 fps, leggero per la GPU
         }
     };
 
-    /** Nuovo fix GPS: parte dalla posizione mostrata e scorre verso la posizione prevista fra 1 s. */
+    /** Nuovo fix GPS: la posizione mostrata si raccorda in modo morbido alla nuova, che prosegue con la previsione. */
     private void feedFix(Location loc) {
         navUpdate(loc.getLatitude(), loc.getLongitude(), loc.hasSpeed() ? loc.getSpeed() : 0f);
-        double lat = loc.getLatitude(), lon = loc.getLongitude();
-        float brg = loc.hasBearing() ? loc.getBearing() : (dispLat == null ? 0f : toBrg);
-        // tempo reale: nessun anticipo e nessuna interpolazione, la freccia salta subito sul fix
-        fromLat = toLat = lat; fromLon = toLon = lon; fromBrg = toBrg = brg;
-        animStart = 0; // t = 1 subito
-        dispLat = lat; dispLon = lon; dispBearing = brg;
+        long now = SystemClock.elapsedRealtime();
+        double oldLat = dispLat == null ? loc.getLatitude() : dispLat;
+        double oldLon = dispLon == null ? loc.getLongitude() : dispLon;
+        baseLat = loc.getLatitude();
+        baseLon = loc.getLongitude();
+        baseSpeed = loc.hasSpeed() ? loc.getSpeed() : 0f;
+        if (loc.hasBearing() && baseSpeed > 1f) baseBrg = loc.getBearing(); // da fermo il GPS dà una direzione a caso
+        // il fix ha già una certa età quando arriva: si parte da quel momento
+        long age = Math.max(0, Math.min(2000, (SystemClock.elapsedRealtimeNanos() - loc.getElapsedRealtimeNanos()) / 1_000_000L));
+        baseAt = now - age;
+        boolean first = dispLat == null;
+        dispLat = baseLat; dispLon = baseLon; // serve solo a far partire il frame la prima volta
+        if (first) { corrLat = corrLon = 0; dispBearing = baseBrg; }
+        else {
+            // scarto = posizione mostrata prima - posizione prevista adesso (smorzato nel frame)
+            double dist = baseSpeed * Math.min(now - baseAt, MAX_PREDICT_MS) / 1000.0;
+            double br = Math.toRadians(baseBrg);
+            double pLat = baseLat + (baseSpeed > 1f ? Math.cos(br) * dist / 111320.0 : 0);
+            double pLon = baseLon + (baseSpeed > 1f ? Math.sin(br) * dist / (111320.0 * Math.max(0.2, Math.cos(Math.toRadians(baseLat)))) : 0);
+            corrLat = oldLat - pLat;
+            corrLon = oldLon - pLon;
+        }
+        corrAt = now;
         main.removeCallbacks(frame);
         frame.run(); // aggiorna orientamento, centro e ridisegna immediatamente
     }
