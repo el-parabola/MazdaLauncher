@@ -1,6 +1,6 @@
 # Mazda Launcher – per autoradio TIEYEZ 12,3" (1920x720, Android 9)
 
-Launcher in stile Mazda Connect (scuro con accenti rossi), vedi `anteprima.png`:
+Launcher in stile Mazda Connect (scuro con accenti rossi), vedi `anteprime/anteprima.png`:
 - **in alto a sinistra**: mappa con la tua posizione, ricerca della destinazione, Casa e Lavoro
 - **in alto a destra**: brano in riproduzione (copertina, titolo, avanzamento, ⏮ ⏯ ⏭)
 - **in basso**: dock con Navigatore, Musica, Telefono, CarPlay/Auto, Radio, Impostazioni, Tutte le app, e un orologio piccolo
