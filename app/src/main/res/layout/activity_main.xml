@@ -13,93 +13,63 @@
         android:paddingEnd="16dp"
         android:paddingBottom="12dp">
 
-        <!-- DOCK a sinistra: sole icone, in colonna -->
+        <!-- DOCK a sinistra: orologio in alto, icone fissabili, Tutte le app in basso -->
         <LinearLayout
-            android:layout_width="84dp"
+            android:layout_width="96dp"
             android:layout_height="match_parent"
             android:gravity="center_horizontal"
             android:orientation="vertical">
 
+            <!-- orologio: un tocco avvia lo screensaver -->
+            <LinearLayout
+                android:id="@+id/dock_clock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/dock_item_bg"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="4dp"
+                android:paddingBottom="5dp">
+
+                <TextClock
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-light"
+                    android:format12Hour="HH:mm"
+                    android:format24Hour="HH:mm"
+                    android:textColor="@color/text"
+                    android:textSize="28sp" />
+
+                <TextClock
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="d MMM"
+                    android:format24Hour="d MMM"
+                    android:letterSpacing="0.05"
+                    android:textAllCaps="true"
+                    android:textColor="@color/text_dim"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- icone fissate (schede, volume, luminosita'): riempito dal codice -->
             <LinearLayout
                 android:id="@+id/tabs"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="5"
-                android:gravity="center_horizontal"
-                android:orientation="vertical" />
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp"
-                android:background="@color/line" />
-
-            <LinearLayout
-                android:id="@+id/dock"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
+                android:layout_marginTop="6dp"
                 android:layout_weight="1"
                 android:gravity="center_horizontal"
                 android:orientation="vertical" />
 
             <LinearLayout
+                android:id="@+id/dock"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="76dp"
                 android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <ImageButton
-                    android:id="@+id/btn_sys_volume"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:layout_marginEnd="2dp"
-                    android:background="@drawable/dock_item_bg"
-                    android:contentDescription="Volume"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_volume"
-                    android:tint="@color/icon" />
-
-                <ImageButton
-                    android:id="@+id/btn_sys_bright"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:layout_marginStart="2dp"
-                    android:background="@drawable/dock_item_bg"
-                    android:contentDescription="Luminosità"
-                    android:padding="7dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_brightness"
-                    android:tint="@color/icon" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:background="@color/line" />
-
-            <TextClock
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="sans-serif"
-                android:format12Hour="HH:mm"
-                android:format24Hour="HH:mm"
-                android:textColor="@color/text"
-                android:textSize="27sp" />
-
-            <TextClock
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:format12Hour="d MMM"
-                android:format24Hour="d MMM"
-                android:letterSpacing="0.05"
-                android:textAllCaps="true"
-                android:textColor="@color/text_dim"
-                android:textSize="14sp" />
+                android:gravity="center_horizontal"
+                android:orientation="vertical" />
         </LinearLayout>
 
         <View
@@ -579,6 +549,21 @@
                 android:src="@drawable/ic_close" />
         </LinearLayout>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Schede e comandi del launcher  ·  in rosso = nel dock, pressione lunga per fissare o togliere"
+            android:textColor="@color/text_dim"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/launcher_strip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal" />
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -730,4 +715,36 @@
                 android:visibility="gone" />
         </LinearLayout>
     </FrameLayout>
+
+    <!-- Screensaver: tocco sull'orologio del dock; un tocco lo chiude -->
+    <LinearLayout
+        android:id="@+id/screensaver"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#000000"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-thin"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:textColor="#D7DBDF"
+            android:textSize="200sp" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEEE d MMMM"
+            android:format24Hour="EEEE d MMMM"
+            android:letterSpacing="0.1"
+            android:textAllCaps="true"
+            android:textColor="#9AA0A6"
+            android:textSize="28sp" />
+    </LinearLayout>
 </FrameLayout>

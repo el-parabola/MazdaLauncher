@@ -316,7 +316,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (sysPanel.getVisibility() == View.VISIBLE) hideSysPanel();
+        if (findViewById(R.id.screensaver).getVisibility() == View.VISIBLE)
+            findViewById(R.id.screensaver).setVisibility(View.GONE);
+        else if (sysPanel.getVisibility() == View.VISIBLE) hideSysPanel();
         else if (drawer.getVisibility() == View.VISIBLE) hideDrawer();
         // altrimenti niente: siamo il launcher
     }
@@ -1393,8 +1395,6 @@ public class MainActivity extends Activity {
         sysHint = findViewById(R.id.sys_hint);
         sysMute = findViewById(R.id.sys_mute);
 
-        findViewById(R.id.btn_sys_volume).setOnClickListener(v -> showSysPanel(false));
-        findViewById(R.id.btn_sys_bright).setOnClickListener(v -> showSysPanel(true));
         findViewById(R.id.sys_close).setOnClickListener(v -> hideSysPanel());
         sysPanel.setOnClickListener(v -> hideSysPanel()); // tocco fuori dal pannello
         findViewById(R.id.sys_minus).setOnClickListener(v -> sysStep(-1));
@@ -1620,6 +1620,7 @@ public class MainActivity extends Activity {
             grid.setAdapter(gridAdapter);
         }
         buildLetterRail();
+        buildLauncherStrip();
         grid.setSelection(0);
         drawer.setVisibility(View.VISIBLE);
     }
@@ -1848,36 +1849,131 @@ public class MainActivity extends Activity {
     private View[] pageViews;
     private View[] tabViews;
     private int currentPage = 0;
+    private boolean pagesReady = false;
 
     private void setupPages() {
         pageViews = new View[]{findViewById(R.id.page_places), findViewById(R.id.page_park),
                 findViewById(R.id.page_obd), findViewById(R.id.page_service), findViewById(R.id.page_map)};
-        LinearLayout tabs = findViewById(R.id.tabs);
-        LayoutInflater inf = getLayoutInflater();
-        int[] tabIcons = {R.drawable.ic_star, R.drawable.ic_tab_park, R.drawable.ic_tab_obd,
-                R.drawable.ic_tab_service, R.drawable.ic_tab_map};
         tabViews = new View[PAGE_TITLES.length];
-        for (int i = 0; i < PAGE_TITLES.length; i++) {
-            View t = inf.inflate(R.layout.dock_item, tabs, false);
-            ImageView icon = t.findViewById(R.id.dock_icon);
-            icon.setImageResource(tabIcons[i]);
-            t.setContentDescription(PAGE_TITLES[i]);
-            final int idx = i;
-            t.setOnClickListener(v -> { showPage(idx); if (expanded) setExpanded(false); });
-            tabs.addView(t);
-            tabViews[i] = t;
-        }
+        rebuildDockItems();
+        findViewById(R.id.dock_clock).setOnClickListener(v ->
+                findViewById(R.id.screensaver).setVisibility(View.VISIBLE));
+        findViewById(R.id.screensaver).setOnClickListener(v -> v.setVisibility(View.GONE));
         setupPlacesPage();
         setupParkPage();
         setupObdPage();
         setupServicePage();
         showPage(Math.max(0, Math.min(prefs.getInt("page", 0), PAGE_TITLES.length - 1)));
+        pagesReady = true;
+    }
+
+    // ----- Dock configurabile: schede + volume + luminosita' -----
+    private static final String[] DOCK_KEYS = {"p0", "p1", "p2", "p3", "p4", "vol", "bright"};
+    private static final String[] DOCK_LABELS = {"Destinazioni", "Parcheggio", "Auto", "Scadenze",
+            "Mappa", "Volume", "Luminosità"};
+    private static final int[] DOCK_ICONS = {R.drawable.ic_star, R.drawable.ic_tab_park,
+            R.drawable.ic_tab_obd, R.drawable.ic_tab_service, R.drawable.ic_tab_map,
+            R.drawable.ic_volume, R.drawable.ic_brightness};
+
+    private List<Integer> loadDockPins() {
+        List<Integer> out = new ArrayList<>();
+        String saved = prefs.getString("dock_items", null);
+        if (saved == null) {
+            for (int i = 0; i < DOCK_KEYS.length; i++) out.add(i);
+            return out;
+        }
+        for (String part : saved.split(",")) {
+            try {
+                int i = Integer.parseInt(part.trim());
+                if (i >= 0 && i < DOCK_KEYS.length && !out.contains(i)) out.add(i);
+            } catch (NumberFormatException ignored) { }
+        }
+        return out;
+    }
+
+    private void saveDockPins(List<Integer> pins) {
+        StringBuilder sb = new StringBuilder();
+        for (int i : pins) { if (sb.length() > 0) sb.append(','); sb.append(i); }
+        prefs.edit().putString("dock_items", sb.toString()).apply();
+        rebuildDockItems();
+        buildLauncherStrip();
+    }
+
+    private void activateDockItem(int i) {
+        if (i < PAGE_TITLES.length) { showPage(i); if (expanded) setExpanded(false); }
+        else showSysPanel(i == 6);
+    }
+
+    private void editDockItem(int i) {
+        final List<Integer> pins = loadDockPins();
+        final int pos = pins.indexOf(i);
+        final String[] items = pos < 0 ? new String[]{"Fissa nel dock"}
+                : new String[]{"Togli dal dock", "Sposta su", "Sposta giù"};
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(DOCK_LABELS[i])
+                .setItems(items, (d, which) -> {
+                    if (pos < 0) pins.add(i);
+                    else if (which == 0) pins.remove(pos);
+                    else if (which == 1 && pos > 0) Collections.swap(pins, pos, pos - 1);
+                    else if (which == 2 && pos < pins.size() - 1) Collections.swap(pins, pos, pos + 1);
+                    saveDockPins(pins);
+                }).show();
+    }
+
+    private void rebuildDockItems() {
+        LinearLayout tabs = findViewById(R.id.tabs);
+        tabs.removeAllViews();
+        for (int i = 0; i < tabViews.length; i++) tabViews[i] = null;
+        LayoutInflater inf = getLayoutInflater();
+        for (int i : loadDockPins()) {
+            View t = inf.inflate(R.layout.dock_item, tabs, false);
+            ((ImageView) t.findViewById(R.id.dock_icon)).setImageResource(DOCK_ICONS[i]);
+            t.setContentDescription(DOCK_LABELS[i]);
+            final int idx = i;
+            t.setOnClickListener(v -> activateDockItem(idx));
+            t.setOnLongClickListener(v -> { editDockItem(idx); return true; });
+            tabs.addView(t);
+            if (i < tabViews.length) tabViews[i] = t;
+        }
+        if (pagesReady) showPage(currentPage);
+    }
+
+    /** Striscia in cima al cassetto: schede e comandi, rossi quelli presenti nel dock. */
+    private void buildLauncherStrip() {
+        LinearLayout strip = findViewById(R.id.launcher_strip);
+        if (strip == null) return;
+        strip.removeAllViews();
+        List<Integer> pins = loadDockPins();
+        for (int i = 0; i < DOCK_KEYS.length; i++) {
+            final int idx = i;
+            boolean pinned = pins.contains(i);
+            LinearLayout cell = new LinearLayout(this);
+            cell.setOrientation(LinearLayout.VERTICAL);
+            cell.setGravity(android.view.Gravity.CENTER);
+            cell.setPadding(dp(6), dp(4), dp(6), dp(4));
+            ImageView ic = new ImageView(this);
+            ic.setImageResource(DOCK_ICONS[i]);
+            ic.setColorFilter(getResources().getColor(pinned ? R.color.mazda_red : R.color.icon));
+            ic.setBackgroundResource(R.drawable.dock_item_bg);
+            ic.setPadding(dp(14), dp(14), dp(14), dp(14));
+            cell.addView(ic, new LinearLayout.LayoutParams(dp(68), dp(68)));
+            TextView lb = new TextView(this);
+            lb.setText(DOCK_LABELS[i]);
+            lb.setTextSize(15);
+            lb.setGravity(android.view.Gravity.CENTER);
+            lb.setTextColor(getResources().getColor(pinned ? R.color.mazda_red : R.color.text));
+            cell.addView(lb, new LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT));
+            cell.setOnClickListener(v -> { hideDrawer(); activateDockItem(idx); });
+            cell.setOnLongClickListener(v -> { editDockItem(idx); return true; });
+            strip.addView(cell, new LinearLayout.LayoutParams(dp(120), ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
     }
 
     private void showPage(int idx) {
         currentPage = idx;
         for (int i = 0; i < pageViews.length; i++) {
             pageViews[i].setVisibility(i == idx ? View.VISIBLE : View.GONE);
+            if (tabViews[i] == null) continue; // scheda tolta dal dock
             tabViews[i].setBackgroundResource(i == idx ? R.drawable.tab_sel : R.drawable.dock_item_bg);
             tabViews[i].setAlpha(i == idx ? 1f : 0.65f);
         }
