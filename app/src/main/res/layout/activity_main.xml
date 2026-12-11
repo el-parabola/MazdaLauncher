@@ -515,6 +515,7 @@
         android:id="@+id/drawer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginStart="108dp"
         android:background="#F508090B"
         android:clickable="true"
         android:focusable="true"
@@ -548,21 +549,6 @@
                 style="@style/MediaButton"
                 android:src="@drawable/ic_close" />
         </LinearLayout>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Schede e comandi del launcher  ·  in rosso = nel dock, pressione lunga per fissare o togliere"
-            android:textColor="@color/text_dim"
-            android:textSize="14sp" />
-
-        <LinearLayout
-            android:id="@+id/launcher_strip"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal" />
 
         <LinearLayout
             android:layout_width="match_parent"
