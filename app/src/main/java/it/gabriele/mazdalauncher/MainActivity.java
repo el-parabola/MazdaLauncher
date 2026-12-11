@@ -1620,7 +1620,6 @@ public class MainActivity extends Activity {
             grid.setAdapter(gridAdapter);
         }
         buildLetterRail();
-        buildLauncherStrip();
         grid.setSelection(0);
         drawer.setVisibility(View.VISIBLE);
     }
@@ -1896,10 +1895,10 @@ public class MainActivity extends Activity {
         for (int i : pins) { if (sb.length() > 0) sb.append(','); sb.append(i); }
         prefs.edit().putString("dock_items", sb.toString()).apply();
         rebuildDockItems();
-        buildLauncherStrip();
     }
 
     private void activateDockItem(int i) {
+        hideDrawer();
         if (i < PAGE_TITLES.length) { showPage(i); if (expanded) setExpanded(false); }
         else showSysPanel(i == 6);
     }
@@ -1936,37 +1935,6 @@ public class MainActivity extends Activity {
             if (i < tabViews.length) tabViews[i] = t;
         }
         if (pagesReady) showPage(currentPage);
-    }
-
-    /** Striscia in cima al cassetto: schede e comandi, rossi quelli presenti nel dock. */
-    private void buildLauncherStrip() {
-        LinearLayout strip = findViewById(R.id.launcher_strip);
-        if (strip == null) return;
-        strip.removeAllViews();
-        List<Integer> pins = loadDockPins();
-        for (int i = 0; i < DOCK_KEYS.length; i++) {
-            final int idx = i;
-            boolean pinned = pins.contains(i);
-            LinearLayout cell = new LinearLayout(this);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setGravity(android.view.Gravity.CENTER);
-            cell.setPadding(dp(6), dp(4), dp(6), dp(4));
-            ImageView ic = new ImageView(this);
-            ic.setImageResource(DOCK_ICONS[i]);
-            ic.setColorFilter(getResources().getColor(pinned ? R.color.mazda_red : R.color.icon));
-            ic.setBackgroundResource(R.drawable.dock_item_bg);
-            ic.setPadding(dp(14), dp(14), dp(14), dp(14));
-            cell.addView(ic, new LinearLayout.LayoutParams(dp(68), dp(68)));
-            TextView lb = new TextView(this);
-            lb.setText(DOCK_LABELS[i]);
-            lb.setTextSize(15);
-            lb.setGravity(android.view.Gravity.CENTER);
-            lb.setTextColor(getResources().getColor(pinned ? R.color.mazda_red : R.color.text));
-            cell.addView(lb, new LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT));
-            cell.setOnClickListener(v -> { hideDrawer(); activateDockItem(idx); });
-            cell.setOnLongClickListener(v -> { editDockItem(idx); return true; });
-            strip.addView(cell, new LinearLayout.LayoutParams(dp(120), ViewGroup.LayoutParams.WRAP_CONTENT));
-        }
     }
 
     private void showPage(int idx) {
