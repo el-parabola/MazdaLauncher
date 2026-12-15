@@ -49,6 +49,7 @@ import android.text.InputType;
 import android.text.format.DateUtils;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
@@ -123,7 +124,7 @@ public class MainActivity extends Activity {
         new Slot("settings", "Impostazioni", R.drawable.ic_settings,
                 "com.android.settings"),
     };
-    private static final int SLOT_NAV = 0, SLOT_MUSIC = 1;
+    private static final int SLOT_NAV = 0, SLOT_MUSIC = 1, SLOT_RADIO = 4;
     private static final String MAPS_PKG = "com.google.android.apps.maps";
     private static final int REQ_LOCATION = 1;
     private static final int REQ_VOICE = 2;
@@ -163,6 +164,12 @@ public class MainActivity extends Activity {
     private MediaSessionManager msm;
     private MediaController controller;
     private boolean sessionsListenerOn = false;
+    // carosello della card: 0 = Bluetooth/musica, 1 = Radio
+    private int mediaPage = 0;
+    private View mediaMusic, mediaRadio, mediaPanelView;
+    private TextView tabBt, tabRadio, radioSub;
+    private ImageView radioIcon;
+    private android.view.GestureDetector swipeDetector;
 
     private final MediaSessionManager.OnActiveSessionsChangedListener sessionsListener =
             this::onSessionsChanged;
@@ -184,6 +191,7 @@ public class MainActivity extends Activity {
     private final BroadcastReceiver packageReceiver = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             loadApps();
+            updateRadioUi();
             if (gridAdapter != null) gridAdapter.notifyDataSetChanged();
         }
     };
@@ -221,6 +229,7 @@ public class MainActivity extends Activity {
         wifi = new WifiHelper(this, prefs);
 
         loadApps();
+        updateRadioUi();
         buildDock();
 
         IntentFilter f = new IntentFilter();
@@ -1630,7 +1639,9 @@ public class MainActivity extends Activity {
 
     // ---------- Musica ----------
     private void setupMedia() {
-        findViewById(R.id.media_panel).setOnClickListener(v -> onMediaPanelClick());
+        mediaPanelView = findViewById(R.id.media_panel);
+        mediaPanelView.setOnClickListener(v -> onMediaPanelClick());
+        setupCarousel();
         mediaArt = findViewById(R.id.media_art);
         // copertina quadrata, grande quanto lo spazio libero
         View artBox = findViewById(R.id.media_art_box);
@@ -1661,6 +1672,102 @@ public class MainActivity extends Activity {
             if (controller != null) controller.getTransportControls().skipToPrevious();
             else sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS);
         });
+    }
+
+    // ----- Carosello Bluetooth / Radio -----
+    private void setupCarousel() {
+        mediaMusic = findViewById(R.id.media_music);
+        mediaRadio = findViewById(R.id.media_radio);
+        tabBt = findViewById(R.id.tab_bt);
+        tabRadio = findViewById(R.id.tab_radio);
+        radioSub = findViewById(R.id.radio_sub);
+        radioIcon = findViewById(R.id.radio_icon);
+        tabBt.setOnClickListener(v -> showMediaPage(0, true));
+        tabRadio.setOnClickListener(v -> showMediaPage(1, true));
+        findViewById(R.id.radio_open).setOnClickListener(v -> launchSlot(SLOT_RADIO));
+        findViewById(R.id.radio_prev).setOnClickListener(v -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
+        findViewById(R.id.radio_next).setOnClickListener(v -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT));
+        View.OnLongClickListener pick = v -> { pickRadioApp(); return true; };
+        mediaRadio.setOnLongClickListener(pick);
+        radioIcon.setOnLongClickListener(pick);
+        findViewById(R.id.radio_open).setOnLongClickListener(pick);
+        swipeDetector = new android.view.GestureDetector(this,
+                new android.view.GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
+                if (a == null || b == null) return false;
+                float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
+                if (Math.abs(dx) > dp(70) && Math.abs(dx) > Math.abs(dy) * 1.5f) {
+                    showMediaPage(dx < 0 ? 1 : 0, true);
+                }
+                return false;
+            }
+        });
+        showMediaPage(Math.max(0, Math.min(1, prefs.getInt("media_page", 0))), false);
+    }
+
+    /** Gli scorrimenti sulla card cambiano pagina, senza togliere i tocchi ai pulsanti. */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (swipeDetector != null && mediaPanelView != null
+                && mediaPanelView.getVisibility() == View.VISIBLE) {
+            int[] loc = new int[2];
+            mediaPanelView.getLocationOnScreen(loc);
+            float x = ev.getRawX(), y = ev.getRawY();
+            boolean inside = x >= loc[0] && x <= loc[0] + mediaPanelView.getWidth()
+                    && y >= loc[1] && y <= loc[1] + mediaPanelView.getHeight();
+            if (inside) swipeDetector.onTouchEvent(ev);
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private void showMediaPage(int page, boolean animate) {
+        boolean changed = page != mediaPage;
+        mediaPage = page;
+        prefs.edit().putInt("media_page", page).apply();
+        View in = page == 0 ? mediaMusic : mediaRadio;
+        View out = page == 0 ? mediaRadio : mediaMusic;
+        in.setVisibility(View.VISIBLE);
+        out.setVisibility(View.GONE);
+        if (animate && changed) {
+            in.setAlpha(0f);
+            in.setTranslationX(page == 1 ? dp(60) : -dp(60));
+            in.animate().alpha(1f).translationX(0).setDuration(220).start();
+        }
+        tabBt.setTextColor(page == 0 ? 0xFFFFFFFF : 0xFF7A8087);
+        tabRadio.setTextColor(page == 1 ? 0xFFFFFFFF : 0xFF7A8087);
+        tabBt.setBackgroundResource(page == 0 ? R.drawable.tab_sel : 0);
+        tabRadio.setBackgroundResource(page == 1 ? R.drawable.tab_sel : 0);
+        updateRadioUi();
+    }
+
+    private void updateRadioUi() {
+        if (radioSub == null) return;
+        AppEntry r = resolveSlot(SLOTS[SLOT_RADIO]);
+        if (r != null) {
+            radioSub.setText(r.label + " · tocca per aprire");
+            radioIcon.setImageDrawable(r.icon);
+            radioIcon.setImageTintList(null);
+            radioIcon.setPadding(dp(18), dp(18), dp(18), dp(18));
+        } else {
+            radioSub.setText("Nessuna app radio · pressione lunga per sceglierla");
+            radioIcon.setImageResource(R.drawable.ic_radio);
+            radioIcon.setImageTintList(ColorStateList.valueOf(0xFF5F6368));
+            radioIcon.setPadding(dp(30), dp(30), dp(30), dp(30));
+        }
+    }
+
+    private void pickRadioApp() {
+        final String[] names = new String[apps.size()];
+        for (int i = 0; i < names.length; i++) names[i] = apps.get(i).label;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("App della radio")
+                .setItems(names, (d, which) -> {
+                    prefs.edit().putString("slot_radio",
+                            apps.get(which).component.flattenToString()).apply();
+                    updateRadioUi();
+                })
+                .setNegativeButton("Annulla", null)
+                .show();
     }
 
     private ComponentName listener() {
@@ -1825,6 +1932,7 @@ public class MainActivity extends Activity {
     }
 
     private void onMediaPanelClick() {
+        if (mediaPage == 1) { launchSlot(SLOT_RADIO); return; }
         if (controller != null) {
             launchPackage(controller.getPackageName());
         } else if (!hasNotificationAccess()) {
