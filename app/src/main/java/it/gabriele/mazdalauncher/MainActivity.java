@@ -1491,12 +1491,31 @@ public class MainActivity extends Activity {
     }
 
     private void sysStep(int dir) {
+        if (!sysBright) { stepVolume(dir); return; }
         int max = sysSeek.getMax();
-        int step = sysBright ? 10 : 1;
-        int p = Math.max(0, Math.min(max, sysSeek.getProgress() + dir * step));
-        if (sysBright) setBrightness(Math.max(10, p * 255 / 100));
-        else setVolume(p);
+        int p = Math.max(0, Math.min(max, sysSeek.getProgress() + dir * 10));
+        setBrightness(Math.max(10, p * 255 / 100));
         refreshSysPanel();
+    }
+
+    // Volume +/-: prima il percorso standard (adjustStreamVolume, che passa dal servizio
+    // audio del produttore), poi setStreamVolume; legge il valore reale, non quello della barra.
+    private void stepVolume(int dir) {
+        int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        int before = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        int target = Math.max(0, Math.min(max, before + dir));
+        try {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                    dir > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+        } catch (Exception ignored) { }
+        if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == before && target != before) {
+            setVolume(target);
+        }
+        refreshSysPanel();
+        // alcune unità applicano il volume in ritardo: rilegge dopo un attimo
+        sysPanel.postDelayed(() -> {
+            if (sysPanel.getVisibility() == View.VISIBLE && !sysBright) refreshSysPanel();
+        }, 300);
     }
 
     private void setVolume(int v) {
