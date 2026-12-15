@@ -1381,8 +1381,8 @@ public class MainActivity extends Activity {
 
     // ---------- Volume e luminosità (pannello nel tema del launcher) ----------
     private View sysPanel;
-    private SeekBar sysSeek;
-    private TextView sysTitle, sysValue, sysHint;
+    private VerticalSlider sysSeek;
+    private TextView sysValue, sysHint;
     private ImageButton sysMute;
     private boolean sysBright; // false = volume
     private boolean sysUpdating;
@@ -1399,15 +1399,13 @@ public class MainActivity extends Activity {
         audio = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         sysPanel = findViewById(R.id.sys_panel);
         sysSeek = findViewById(R.id.sys_seek);
-        sysTitle = findViewById(R.id.sys_title);
         sysValue = findViewById(R.id.sys_value);
         sysHint = findViewById(R.id.sys_hint);
         sysMute = findViewById(R.id.sys_mute);
 
         findViewById(R.id.sys_close).setOnClickListener(v -> hideSysPanel());
-        sysPanel.setOnClickListener(v -> hideSysPanel()); // tocco fuori dal pannello
-        findViewById(R.id.sys_minus).setOnClickListener(v -> sysStep(-1));
-        findViewById(R.id.sys_plus).setOnClickListener(v -> sysStep(1));
+        findViewById(R.id.sys_minus).setOnClickListener(v -> { sysStep(-1); armSysHide(); });
+        findViewById(R.id.sys_plus).setOnClickListener(v -> { sysStep(1); armSysHide(); });
         sysMute.setOnClickListener(v -> {
             if (sysBright) { // luminosità: scorciatoia minimo / massimo
                 setBrightness(getBrightness() > 128 ? 20 : 255);
@@ -1422,6 +1420,7 @@ public class MainActivity extends Activity {
                 }
             }
             refreshSysPanel();
+            armSysHide();
         });
         sysHint.setOnClickListener(v -> {
             try {
@@ -1432,33 +1431,41 @@ public class MainActivity extends Activity {
                         Toast.LENGTH_LONG).show();
             }
         });
-        sysSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int p, boolean fromUser) {
-                if (!fromUser || sysUpdating) return;
-                if (sysBright) setBrightness(Math.max(10, p * 255 / 100));
-                else setVolume(p);
-                updateSysLabels();
-            }
-            @Override public void onStartTrackingTouch(SeekBar s) { }
-            @Override public void onStopTrackingTouch(SeekBar s) { }
+        sysSeek.setListener((p, fromUser) -> {
+            if (!fromUser || sysUpdating) return;
+            if (sysBright) setBrightness(Math.max(10, p * 255 / 100));
+            else setVolume(p);
+            updateSysLabels();
+            armSysHide();
         });
+    }
+
+    // Il pannello prende il posto delle icone del dock e si richiude da solo dopo 5 s senza tocchi.
+    private final Runnable sysAutoHide = this::hideSysPanel;
+
+    private void armSysHide() {
+        sysPanel.removeCallbacks(sysAutoHide);
+        sysPanel.postDelayed(sysAutoHide, 5000);
     }
 
     private void showSysPanel(boolean bright) {
         sysBright = bright;
-        sysTitle.setText(bright ? "Luminosità" : "Volume");
         sysHint.setVisibility(bright && !canWriteSettings() ? View.VISIBLE : View.GONE);
         if (!bright && !volumeReceiverOn) {
             registerReceiver(volumeReceiver, new IntentFilter("android.media.VOLUME_CHANGED_ACTION"));
             volumeReceiverOn = true;
         }
         refreshSysPanel();
+        findViewById(R.id.tabs).setVisibility(View.GONE);
         sysPanel.setVisibility(View.VISIBLE);
+        armSysHide();
     }
 
     private void hideSysPanel() {
         if (sysPanel == null) return;
+        sysPanel.removeCallbacks(sysAutoHide);
         sysPanel.setVisibility(View.GONE);
+        findViewById(R.id.tabs).setVisibility(View.VISIBLE);
         if (volumeReceiverOn) {
             try { unregisterReceiver(volumeReceiver); } catch (Exception ignored) { }
             volumeReceiverOn = false;
@@ -1491,12 +1498,31 @@ public class MainActivity extends Activity {
     }
 
     private void sysStep(int dir) {
+        if (!sysBright) { stepVolume(dir); return; }
         int max = sysSeek.getMax();
-        int step = sysBright ? 10 : 1;
-        int p = Math.max(0, Math.min(max, sysSeek.getProgress() + dir * step));
-        if (sysBright) setBrightness(Math.max(10, p * 255 / 100));
-        else setVolume(p);
+        int p = Math.max(0, Math.min(max, sysSeek.getProgress() + dir * 10));
+        setBrightness(Math.max(10, p * 255 / 100));
         refreshSysPanel();
+    }
+
+    // Volume +/-: prima il percorso standard (adjustStreamVolume, che passa dal servizio
+    // audio del produttore), poi setStreamVolume; legge il valore reale, non quello della barra.
+    private void stepVolume(int dir) {
+        int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
+        int before = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
+        int target = Math.max(0, Math.min(max, before + dir));
+        try {
+            audio.adjustStreamVolume(AudioManager.STREAM_MUSIC,
+                    dir > 0 ? AudioManager.ADJUST_RAISE : AudioManager.ADJUST_LOWER, 0);
+        } catch (Exception ignored) { }
+        if (audio.getStreamVolume(AudioManager.STREAM_MUSIC) == before && target != before) {
+            setVolume(target);
+        }
+        refreshSysPanel();
+        // alcune unità applicano il volume in ritardo: rilegge dopo un attimo
+        sysPanel.postDelayed(() -> {
+            if (sysPanel.getVisibility() == View.VISIBLE && !sysBright) refreshSysPanel();
+        }, 300);
     }
 
     private void setVolume(int v) {
