@@ -1573,7 +1573,9 @@ public class MainActivity extends Activity {
         View item = getLayoutInflater().inflate(R.layout.dock_item, dock, false);
         ((ImageView) item.findViewById(R.id.dock_icon)).setImageResource(R.drawable.ic_apps);
         item.setContentDescription("Tutte le app");
-        item.setOnClickListener(v -> showDrawer());
+        item.setOnClickListener(v -> {
+            if (drawer.getVisibility() == View.VISIBLE) hideDrawer(); else showDrawer();
+        });
         dock.addView(item);
     }
 
@@ -1594,7 +1596,6 @@ public class MainActivity extends Activity {
     private void setupDrawer() {
         drawer = findViewById(R.id.drawer);
         grid = findViewById(R.id.grid);
-        findViewById(R.id.drawer_close).setOnClickListener(v -> hideDrawer());
         findViewById(R.id.drawer_update).setOnClickListener(v ->
                 new AlertDialog.Builder(this)
                         .setTitle("Aggiorna launcher")

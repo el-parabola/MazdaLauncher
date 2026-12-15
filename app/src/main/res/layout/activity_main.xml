@@ -753,11 +753,6 @@
                 android:text="Aggiorna launcher"
                 android:textColor="@color/text_dim"
                 android:textSize="14sp" />
-
-            <ImageButton
-                android:id="@+id/drawer_close"
-                style="@style/MediaButton"
-                android:src="@drawable/ic_close" />
         </LinearLayout>
 
         <LinearLayout
