@@ -1595,6 +1595,13 @@ public class MainActivity extends Activity {
         drawer = findViewById(R.id.drawer);
         grid = findViewById(R.id.grid);
         findViewById(R.id.drawer_close).setOnClickListener(v -> hideDrawer());
+        findViewById(R.id.drawer_update).setOnClickListener(v ->
+                new AlertDialog.Builder(this)
+                        .setTitle("Aggiorna launcher")
+                        .setMessage("Scarico l'ultima versione da GitHub (serve internet) e la installo sopra questa.")
+                        .setPositiveButton("Scarica e installa", (d, w) -> new Updater(this).start())
+                        .setNegativeButton("Annulla", null)
+                        .show());
         grid.setOnItemClickListener((p, v, pos, id) -> { launch(apps.get(pos)); hideDrawer(); });
         grid.setOnItemLongClickListener((p, v, pos, id) -> {
             openAppInfo(apps.get(pos).component.getPackageName());

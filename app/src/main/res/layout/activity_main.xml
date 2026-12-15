@@ -743,6 +743,17 @@
                 android:textColor="@color/text"
                 android:textSize="28sp" />
 
+            <TextView
+                android:id="@+id/drawer_update"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:background="@drawable/pill_bg"
+                android:padding="10dp"
+                android:text="Aggiorna launcher"
+                android:textColor="@color/text_dim"
+                android:textSize="14sp" />
+
             <ImageButton
                 android:id="@+id/drawer_close"
                 style="@style/MediaButton"
