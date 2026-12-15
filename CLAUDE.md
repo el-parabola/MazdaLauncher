@@ -19,7 +19,7 @@ Launcher Android personalizzato per l'autoradio Android della Mazda 2 (2019, 1.5
 - Dopo ogni modifica: commit e push, poi controlla che il workflow Actions passi. Se fallisce, leggi il log e correggi.
 - Alza `versionCode`/`versionName` in `app/build.gradle` quando rilasci modifiche visibili.
 
-## Scelte già fatte con l'utente (versione 2, design attuale, ora v2.29)
+## Scelte già fatte con l'utente (versione 2, design attuale, ora v2.30)
 - La v1 a schede colorate è stata **scartata**: all'utente non piaceva.
 - Stile **ispirato a Mazda Connect**: fondo grafite scuro con gradiente radiale, pannelli con bordo sottile (#1FFFFFFF) e angoli da 14dp, accento **rosso Mazda #B3112E**, icone monocromatiche (#D7DBDF), testi chiari o grigi (#9AA0A6). Riferimento visivo: `anteprime/anteprima.png`.
 - Solo Java e framework Android. Dipendenze: **osmdroid 6.1.20** (mappa) e **zxing core 3.5.3** (QR code del parcheggio, scheda Parcheggio → "QR telefono"). minSdk e targetSdk 28.
@@ -38,6 +38,7 @@ Launcher Android personalizzato per l'autoradio Android della Mazda 2 (2019, 1.5
 - Voce di navigazione (v2.18): motore Google, voce migliore, testo più fluido
 - Freccia GPS (v2.22): **previsione** (dead reckoning) con velocità e direzione dell'ultimo fix, raccordo morbido (~0,3 s) al fix successivo: tempo reale e fluida. In navigazione la freccia sta **in basso al centro** (a 3/4 dell'altezza, il centro mappa è davanti all'auto), come Google Maps. (v2.19 senza interpolazione, v2.10 interpolazione in ritardo: scartate)
 - Wi-Fi (v2.19, `WifiHelper.java`, v2.21): a launcher aperto e Wi-Fi non connesso accende il Wi-Fi, scansiona e forza la connessione alla rete già salvata (l'hotspot del telefono; prima l'ultima usata, poi la più forte). Riprova ogni 6 s. Usa le API WifiManager ancora consentite con targetSdk 28; parte dopo il permesso di posizione
+- Aggiornamento (v2.30, `Updater.java`): pulsante "Aggiorna launcher" in cima al cassetto app; scarica `releases/latest/download/MazdaLauncher.apk` e lo installa con `PackageInstaller` (permesso REQUEST_INSTALL_PACKAGES; al primo uso Android chiede di consentire le installazioni da questa app). **Mai provato sull unità.**
 - Volume e luminosità (v2.29): toccando l'icona nel dock le icone fissate spariscono e al loro posto compare un pannello con **slider verticale trascinabile** (`VerticalSlider.java`), +/−, muto, ✕; si richiude da solo dopo 5 s. (v2.20: pannello a tutto schermo, sostituito) Pannello nel tema del launcher (`btn_sys_volume`, slider, tocco sull'icona = muto o minimo/massimo), luminosità salvata e riapplicata all'avvio. Permessi: WRITE_SETTINGS, RECORD_AUDIO, Bluetooth
 - L'orologio grande non c'è più: l'utente ha scelto solo musica e mappa. Quello piccolo nel dock si può togliere se non gli piace.
 - Funzioni scartate: velocità GPS, meteo
