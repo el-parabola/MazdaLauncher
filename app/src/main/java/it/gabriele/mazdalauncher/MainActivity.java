@@ -164,10 +164,12 @@ public class MainActivity extends Activity {
     private MediaSessionManager msm;
     private MediaController controller;
     private boolean sessionsListenerOn = false;
-    // carosello della card: 0 = Bluetooth/musica, 1 = Radio
-    private int mediaPage = 0;
     private View mediaMusic, mediaRadio, mediaPanelView;
-    private TextView tabBt, tabRadio, radioSub;
+    private TextView radioSub;
+    private LinearLayout mediaDots;
+    private final List<MediaController> sessions = new java.util.ArrayList<>();
+    private boolean radioSel;
+    private String selPkg;
     private ImageView radioIcon;
     private android.view.GestureDetector swipeDetector;
 
@@ -1821,16 +1823,13 @@ public class MainActivity extends Activity {
         });
     }
 
-    // ----- Carosello Bluetooth / Radio -----
+    // ----- Carosello delle fonti: una pagina per ogni app multimediale attiva + Radio (ultima) -----
     private void setupCarousel() {
         mediaMusic = findViewById(R.id.media_music);
         mediaRadio = findViewById(R.id.media_radio);
-        tabBt = findViewById(R.id.tab_bt);
-        tabRadio = findViewById(R.id.tab_radio);
+        mediaDots = findViewById(R.id.media_dots);
         radioSub = findViewById(R.id.radio_sub);
         radioIcon = findViewById(R.id.radio_icon);
-        tabBt.setOnClickListener(v -> showMediaPage(0, true));
-        tabRadio.setOnClickListener(v -> showMediaPage(1, true));
         findViewById(R.id.radio_open).setOnClickListener(v -> launchSlot(SLOT_RADIO));
         findViewById(R.id.radio_prev).setOnClickListener(v -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS));
         findViewById(R.id.radio_next).setOnClickListener(v -> sendMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT));
@@ -1844,15 +1843,19 @@ public class MainActivity extends Activity {
                 if (a == null || b == null) return false;
                 float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
                 if (Math.abs(dx) > dp(70) && Math.abs(dx) > Math.abs(dy) * 1.5f) {
-                    showMediaPage(dx < 0 ? 1 : 0, true);
+                    int n = mediaPageCount();
+                    int target = mediaPageIndex() + (dx < 0 ? 1 : -1);
+                    if (target >= 0 && target < n) showMediaPage(target, true);
                 }
                 return false;
             }
         });
-        showMediaPage(Math.max(0, Math.min(1, prefs.getInt("media_page", 0))), false);
+        radioSel = prefs.getBoolean("media_radio", false);
+        selPkg = prefs.getString("media_pkg", null);
+        showMediaPage(mediaPageIndex(), false);
     }
 
-    /** Gli scorrimenti sulla card cambiano pagina, senza togliere i tocchi ai pulsanti. */
+    /** Gli scorrimenti sulla card cambiano fonte, senza togliere i tocchi ai pulsanti. */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
         if (swipeDetector != null && mediaPanelView != null
@@ -1867,24 +1870,59 @@ public class MainActivity extends Activity {
         return super.dispatchTouchEvent(ev);
     }
 
+    /** Pagine: una per sessione (almeno una, anche vuota) + Radio come ultima. */
+    private int mediaPageCount() { return Math.max(1, sessions.size()) + 1; }
+
+    private int mediaPageIndex() {
+        if (radioSel) return mediaPageCount() - 1;
+        for (int i = 0; i < sessions.size(); i++) {
+            if (sessions.get(i).getPackageName().equals(selPkg)) return i;
+        }
+        return 0;
+    }
+
     private void showMediaPage(int page, boolean animate) {
-        boolean changed = page != mediaPage;
-        mediaPage = page;
-        prefs.edit().putInt("media_page", page).apply();
-        View in = page == 0 ? mediaMusic : mediaRadio;
-        View out = page == 0 ? mediaRadio : mediaMusic;
+        int n = mediaPageCount();
+        page = Math.max(0, Math.min(n - 1, page));
+        int old = mediaPageIndex();
+        boolean oldRadio = mediaRadio.getVisibility() == View.VISIBLE;
+        radioSel = page == n - 1;
+        if (!radioSel && page < sessions.size()) selPkg = sessions.get(page).getPackageName();
+        prefs.edit().putBoolean("media_radio", radioSel).putString("media_pkg", selPkg).apply();
+        MediaController c = radioSel || page >= sessions.size() ? null : sessions.get(page);
+        if (!radioSel) setController(c);
+        else if (controller == null && !sessions.isEmpty()) setController(sessions.get(0));
+        View in = radioSel ? mediaRadio : mediaMusic;
+        View out = radioSel ? mediaMusic : mediaRadio;
+        boolean changed = animate && (page != old || oldRadio != radioSel);
         in.setVisibility(View.VISIBLE);
         out.setVisibility(View.GONE);
-        if (animate && changed) {
+        if (changed) {
             in.setAlpha(0f);
-            in.setTranslationX(page == 1 ? dp(60) : -dp(60));
+            in.setTranslationX(page > old || (radioSel && !oldRadio) ? dp(60) : -dp(60));
             in.animate().alpha(1f).translationX(0).setDuration(220).start();
         }
-        tabBt.setTextColor(page == 0 ? 0xFFFFFFFF : 0xFF7A8087);
-        tabRadio.setTextColor(page == 1 ? 0xFFFFFFFF : 0xFF7A8087);
-        tabBt.setBackgroundResource(page == 0 ? Themes.res(this, R.attr.dTabSel) : 0);
-        tabRadio.setBackgroundResource(page == 1 ? Themes.res(this, R.attr.dTabSel) : 0);
+        buildDots();
         updateRadioUi();
+    }
+
+    private void buildDots() {
+        if (mediaDots == null) return;
+        mediaDots.removeAllViews();
+        int n = mediaPageCount(), cur = mediaPageIndex();
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            View d = new View(this);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            g.setColor(i == cur ? 0xFFFFFFFF : 0x55FFFFFF);
+            d.setBackground(g);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(10), dp(10));
+            lp.setMarginStart(dp(8));
+            d.setLayoutParams(lp);
+            d.setOnClickListener(v -> showMediaPage(idx, true));
+            mediaDots.addView(d);
+        }
     }
 
     private void updateRadioUi() {
@@ -1928,7 +1966,7 @@ public class MainActivity extends Activity {
 
     private void refreshSessions() {
         if (msm == null || !hasNotificationAccess()) {
-            setController(null);
+            onSessionsChanged(null);
             return;
         }
         try {
@@ -1938,20 +1976,36 @@ public class MainActivity extends Activity {
             }
             onSessionsChanged(msm.getActiveSessions(listener()));
         } catch (SecurityException e) {
-            setController(null);
+            onSessionsChanged(null);
         }
     }
 
     private void onSessionsChanged(List<MediaController> list) {
-        MediaController pick = null;
-        if (list != null) {
-            for (MediaController c : list) {
-                PlaybackState st = c.getPlaybackState();
-                if (st != null && st.getState() == PlaybackState.STATE_PLAYING) { pick = c; break; }
+        sessions.clear();
+        if (list != null) sessions.addAll(list);
+        if (!radioSel || selPkg == null) {
+            // se la fonte scelta non c'è più: quella che suona, altrimenti la prima
+            boolean found = false;
+            for (MediaController c : sessions) {
+                if (c.getPackageName().equals(selPkg)) { found = true; break; }
             }
-            if (pick == null && !list.isEmpty()) pick = list.get(0);
+            if (!found) {
+                MediaController pick = null;
+                for (MediaController c : sessions) {
+                    PlaybackState st = c.getPlaybackState();
+                    if (st != null && st.getState() == PlaybackState.STATE_PLAYING) { pick = c; break; }
+                }
+                if (pick == null && !sessions.isEmpty()) pick = sessions.get(0);
+                selPkg = pick == null ? null : pick.getPackageName();
+            }
         }
-        setController(pick);
+        MediaController cur = null;
+        for (MediaController c : sessions) {
+            if (c.getPackageName().equals(selPkg)) { cur = c; break; }
+        }
+        if (cur == null && !sessions.isEmpty()) cur = sessions.get(0);
+        setController(cur);
+        buildDots();
     }
 
     private void setController(MediaController c) {
@@ -2079,7 +2133,7 @@ public class MainActivity extends Activity {
     }
 
     private void onMediaPanelClick() {
-        if (mediaPage == 1) { launchSlot(SLOT_RADIO); return; }
+        if (radioSel) { launchSlot(SLOT_RADIO); return; }
         if (controller != null) {
             launchPackage(controller.getPackageName());
         } else if (!hasNotificationAccess()) {
