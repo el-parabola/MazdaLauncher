@@ -14,6 +14,9 @@
         <item name="tLine">#1FFFFFFF</item>
         <item name="tDrawerBg">#F508090B</item>
         <item name="tTrack">#FF3A3D42</item>
+        <item name="tFontLight">sans-serif-light</item>
+        <item name="tFontMed">sans-serif-medium</item>
+        <item name="tFontThin">sans-serif-thin</item>
         <item name="dRoot">@drawable/root_bg</item>
         <item name="dPanel">@drawable/panel_bg</item>
         <item name="dPill">@drawable/pill_bg</item>
@@ -50,22 +53,25 @@
         <item name="dPlayRing">@drawable/play_ring_vi</item>
         <item name="dDot">@drawable/red_dot_vi</item>
         <item name="dArt">@drawable/art_bg_vi</item>
+        <item name="tFontLight">sans-serif</item>
+        <item name="tFontMed">sans-serif-medium</item>
+        <item name="tFontThin">sans-serif-light</item>
     </style>
 
     <style name="ThemeGtaIV" parent="LauncherTheme">
-        <item name="android:windowBackground">#FF121416</item>
-        <item name="android:statusBarColor">#FF121416</item>
-        <item name="android:navigationBarColor">#FF121416</item>
-        <item name="android:colorAccent">#FFF0A020</item>
-        <item name="tAccent">#FFF0A020</item>
-        <item name="tAccentHi">#FFF5B83D</item>
-        <item name="tArrow">#FFFFC857</item>
-        <item name="tText">#FFE6E6E6</item>
-        <item name="tTextDim">#FF8E9AA3</item>
-        <item name="tIcon">#FFCFD6DA</item>
-        <item name="tLine">#33FFFFFF</item>
-        <item name="tDrawerBg">#F5101214</item>
-        <item name="tTrack">#FF3A3F44</item>
+        <item name="android:windowBackground">#FF000000</item>
+        <item name="android:statusBarColor">#FF000000</item>
+        <item name="android:navigationBarColor">#FF000000</item>
+        <item name="android:colorAccent">#FFF3A31F</item>
+        <item name="tAccent">#FFF3A31F</item>
+        <item name="tAccentHi">#FFF3A31F</item>
+        <item name="tArrow">#FFFFFFFF</item>
+        <item name="tText">#FFC8C8C8</item>
+        <item name="tTextDim">#FF808080</item>
+        <item name="tIcon">#FFD0D0D0</item>
+        <item name="tLine">#FF5A5A5A</item>
+        <item name="tDrawerBg">#F5000000</item>
+        <item name="tTrack">#FF3A3A3A</item>
         <item name="dRoot">@drawable/root_bg_iv</item>
         <item name="dPanel">@drawable/panel_bg_iv</item>
         <item name="dPill">@drawable/pill_bg_iv</item>
@@ -76,6 +82,11 @@
         <item name="dPlayRing">@drawable/play_ring_iv</item>
         <item name="dDot">@drawable/red_dot_iv</item>
         <item name="dArt">@drawable/art_bg_iv</item>
+        <item name="tFontLight">sans-serif-medium</item>
+        <item name="tFontMed">sans-serif-medium</item>
+        <item name="tFontThin">sans-serif-medium</item>
+        <item name="android:textViewStyle">@style/TextGtaIV</item>
+        <item name="android:editTextStyle">@style/EditGtaIV</item>
     </style>
 
     <style name="ThemeGtaSA" parent="LauncherTheme">
@@ -102,8 +113,27 @@
         <item name="dPlayRing">@drawable/play_ring_sa</item>
         <item name="dDot">@drawable/red_dot_sa</item>
         <item name="dArt">@drawable/art_bg_sa</item>
+        <item name="tFontLight">sans-serif-black</item>
+        <item name="tFontMed">sans-serif-black</item>
+        <item name="tFontThin">sans-serif-black</item>
+        <item name="android:textViewStyle">@style/TextGtaSA</item>
     </style>
 
+
+    <style name="TextGtaIV" parent="android:Widget.DeviceDefault.TextView">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="EditGtaIV" parent="android:Widget.DeviceDefault.EditText">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextGtaSA" parent="android:Widget.DeviceDefault.TextView">
+        <item name="android:fontFamily">sans-serif-condensed</item>
+        <item name="android:textStyle">bold</item>
+    </style>
 
     <style name="Chip">
         <item name="android:layout_width">wrap_content</item>

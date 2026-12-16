@@ -18,4 +18,7 @@
     <attr name="dPlayRing" format="reference" />
     <attr name="dDot" format="reference" />
     <attr name="dArt" format="reference" />
+    <attr name="tFontLight" format="string" />
+    <attr name="tFontMed" format="string" />
+    <attr name="tFontThin" format="string" />
 </resources>

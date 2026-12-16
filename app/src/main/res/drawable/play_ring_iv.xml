@@ -1,14 +1,14 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="oval">
-            <solid android:color="#66F0A020" />
-            <stroke android:width="2dp" android:color="#FFF0A020" />
+            <solid android:color="#66F3A31F" />
+            <stroke android:width="2dp" android:color="#FFF3A31F" />
         </shape>
     </item>
     <item>
         <shape android:shape="oval">
-            <solid android:color="#22F0A020" />
-            <stroke android:width="2dp" android:color="#FFF0A020" />
+            <solid android:color="#22F3A31F" />
+            <stroke android:width="2dp" android:color="#FFF3A31F" />
         </shape>
     </item>
 </selector>
