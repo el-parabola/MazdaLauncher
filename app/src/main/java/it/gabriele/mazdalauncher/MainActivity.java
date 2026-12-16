@@ -269,12 +269,14 @@ public class MainActivity extends Activity {
         if (hasLocationPermission()) wifi.kick();
         main.removeCallbacks(progressTicker);
         main.post(progressTicker);
+        scheduleScreensaver();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
         wifi.stop();
+        main.removeCallbacks(ssAuto);
         main.removeCallbacks(progressTicker);
         if (micTest != null) micTest.cancel();
         IGeoPoint c = map.getMapCenter();
@@ -1585,12 +1587,34 @@ public class MainActivity extends Activity {
         }
     };
 
+    /** Avvio automatico dopo 3 minuti senza tocchi; mai durante un percorso (anche in calcolo). */
+    private static final long SS_IDLE_MS = 3 * 60 * 1000L;
+    private final Runnable ssAuto = new Runnable() {
+        @Override public void run() {
+            if (findViewById(R.id.screensaver).getVisibility() == View.VISIBLE) return;
+            if (navDest != null) { scheduleScreensaver(); return; } // percorso attivo: riprova più tardi
+            showScreensaver();
+        }
+    };
+
+    private void scheduleScreensaver() {
+        main.removeCallbacks(ssAuto);
+        main.postDelayed(ssAuto, SS_IDLE_MS);
+    }
+
+    @Override
+    public void onUserInteraction() {
+        super.onUserInteraction();
+        scheduleScreensaver();
+    }
+
     private void showScreensaver() {
         updateScreensaverInfo();
         findViewById(R.id.screensaver).setVisibility(View.VISIBLE);
         applyWindowBrightness(25); // luminosità ridotta solo per la finestra, non per il sistema
         main.removeCallbacks(ssMover);
         main.postDelayed(ssMover, 60000);
+        main.removeCallbacks(ssAuto);
     }
 
     private void hideScreensaver() {
@@ -1601,6 +1625,7 @@ public class MainActivity extends Activity {
         c.setTranslationY(0);
         findViewById(R.id.screensaver).setVisibility(View.GONE);
         applySavedBrightness();
+        scheduleScreensaver();
     }
 
     /** Brano in riproduzione e scadenza più vicina (entro 30 giorni), se ci sono. */
