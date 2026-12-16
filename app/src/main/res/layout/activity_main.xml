@@ -786,34 +786,93 @@
 
 
     <!-- Screensaver: tocco sull'orologio del dock; un tocco lo chiude -->
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/screensaver"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="#000000"
         android:clickable="true"
         android:focusable="true"
-        android:gravity="center"
-        android:orientation="vertical"
         android:visibility="gone">
 
-        <TextClock
+        <LinearLayout
+            android:id="@+id/ss_content"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-thin"
-            android:format12Hour="HH:mm"
-            android:format24Hour="HH:mm"
-            android:textColor="#D7DBDF"
-            android:textSize="200sp" />
+            android:layout_gravity="center"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
 
-        <TextClock
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:format12Hour="EEEE d MMMM"
-            android:format24Hour="EEEE d MMMM"
-            android:letterSpacing="0.1"
-            android:textAllCaps="true"
-            android:textColor="#9AA0A6"
-            android:textSize="28sp" />
-    </LinearLayout>
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-thin"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:textColor="#D7DBDF"
+                android:textSize="200sp" />
+
+            <TextClock
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEEE d MMMM"
+                android:format24Hour="EEEE d MMMM"
+                android:letterSpacing="0.1"
+                android:textAllCaps="true"
+                android:textColor="#9AA0A6"
+                android:textSize="28sp" />
+
+            <LinearLayout
+                android:id="@+id/ss_music"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:id="@+id/ss_art"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginEnd="14dp"
+                    android:scaleType="centerCrop" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/ss_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxWidth="600dp"
+                        android:singleLine="true"
+                        android:textColor="#9AA0A6"
+                        android:textSize="22sp" />
+
+                    <TextView
+                        android:id="@+id/ss_artist"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:ellipsize="end"
+                        android:maxWidth="600dp"
+                        android:singleLine="true"
+                        android:textColor="#6B7075"
+                        android:textSize="18sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/ss_due"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:textColor="#B3112E"
+                android:textSize="20sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

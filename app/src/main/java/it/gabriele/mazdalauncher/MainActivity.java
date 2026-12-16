@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (findViewById(R.id.screensaver).getVisibility() == View.VISIBLE)
-            findViewById(R.id.screensaver).setVisibility(View.GONE);
+            hideScreensaver();
         else if (sysPanel.getVisibility() == View.VISIBLE) hideSysPanel();
         else if (drawer.getVisibility() == View.VISIBLE) hideDrawer();
         // altrimenti niente: siamo il launcher
@@ -1562,8 +1562,85 @@ public class MainActivity extends Activity {
     }
 
     private void applySavedBrightness() {
+        if (findViewById(R.id.screensaver).getVisibility() == View.VISIBLE) return; // resta attenuata
         int saved = prefs.getInt("bright", -1);
         if (saved >= 0) applyWindowBrightness(saved);
+        else {
+            android.view.WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.screenBrightness = android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+            getWindow().setAttributes(lp);
+        }
+    }
+
+    // ---------- Screensaver ----------
+    private final Runnable ssMover = new Runnable() {
+        @Override public void run() {
+            View c = findViewById(R.id.ss_content);
+            if (findViewById(R.id.screensaver).getVisibility() != View.VISIBLE) return;
+            float d = getResources().getDisplayMetrics().density;
+            float dx = (float) (Math.random() * 2 - 1) * 60 * d;
+            float dy = (float) (Math.random() * 2 - 1) * 30 * d;
+            c.animate().translationX(dx).translationY(dy).setDuration(2000).start();
+            main.postDelayed(this, 60000); // anti burn-in: sposta ogni minuto
+        }
+    };
+
+    private void showScreensaver() {
+        updateScreensaverInfo();
+        findViewById(R.id.screensaver).setVisibility(View.VISIBLE);
+        applyWindowBrightness(25); // luminosità ridotta solo per la finestra, non per il sistema
+        main.removeCallbacks(ssMover);
+        main.postDelayed(ssMover, 60000);
+    }
+
+    private void hideScreensaver() {
+        main.removeCallbacks(ssMover);
+        View c = findViewById(R.id.ss_content);
+        c.animate().cancel();
+        c.setTranslationX(0);
+        c.setTranslationY(0);
+        findViewById(R.id.screensaver).setVisibility(View.GONE);
+        applySavedBrightness();
+    }
+
+    /** Brano in riproduzione e scadenza più vicina (entro 30 giorni), se ci sono. */
+    private void updateScreensaverInfo() {
+        View music = findViewById(R.id.ss_music);
+        boolean show = false;
+        if (controller != null) {
+            MediaMetadata md = controller.getMetadata();
+            String title = md != null ? md.getString(MediaMetadata.METADATA_KEY_TITLE) : null;
+            if (title != null && isPlaying()) {
+                String artist = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                if (artist == null) artist = md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
+                Bitmap art = md.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+                if (art == null) art = md.getBitmap(MediaMetadata.METADATA_KEY_ART);
+                ((TextView) findViewById(R.id.ss_title)).setText(title);
+                ((TextView) findViewById(R.id.ss_artist)).setText(artist != null ? artist : "");
+                ImageView iv = findViewById(R.id.ss_art);
+                iv.setImageBitmap(art);
+                iv.setVisibility(art != null ? View.VISIBLE : View.GONE);
+                show = true;
+            }
+        }
+        music.setVisibility(show ? View.VISIBLE : View.GONE);
+
+        long today = midnight(System.currentTimeMillis());
+        long best = Long.MAX_VALUE;
+        String name = null;
+        for (String[] sv : SERVICES) {
+            long due = prefs.getLong("svc_" + sv[0], 0);
+            if (due == 0) continue;
+            long days = Math.round((due - today) / 86400000.0);
+            if (days <= 30 && days < best) { best = days; name = sv[1]; }
+        }
+        TextView t = findViewById(R.id.ss_due);
+        if (name == null) { t.setVisibility(View.GONE); return; }
+        String when = best < 0 ? "scaduto da " + (-best) + (best == -1 ? " giorno" : " giorni")
+                : best == 0 ? "scade oggi"
+                : "tra " + best + (best == 1 ? " giorno" : " giorni");
+        t.setText(name + " · " + when);
+        t.setVisibility(View.VISIBLE);
     }
 
     // ---------- Dock ----------
@@ -1997,9 +2074,8 @@ public class MainActivity extends Activity {
                 findViewById(R.id.page_obd), findViewById(R.id.page_service), findViewById(R.id.page_map)};
         tabViews = new View[PAGE_TITLES.length];
         rebuildDockItems();
-        findViewById(R.id.dock_clock).setOnClickListener(v ->
-                findViewById(R.id.screensaver).setVisibility(View.VISIBLE));
-        findViewById(R.id.screensaver).setOnClickListener(v -> v.setVisibility(View.GONE));
+        findViewById(R.id.dock_clock).setOnClickListener(v -> showScreensaver());
+        findViewById(R.id.screensaver).setOnClickListener(v -> hideScreensaver());
         setupPlacesPage();
         setupParkPage();
         setupObdPage();
