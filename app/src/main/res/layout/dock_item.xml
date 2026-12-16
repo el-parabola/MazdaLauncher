@@ -4,7 +4,7 @@
     android:layout_height="0dp"
     android:layout_margin="3dp"
     android:layout_weight="1"
-    android:background="@drawable/dock_item_bg"
+    android:background="?attr/dDock"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center"
@@ -14,5 +14,5 @@
         android:id="@+id/dock_icon"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:tint="@color/icon" />
+        android:tint="?attr/tIcon" />
 </LinearLayout>

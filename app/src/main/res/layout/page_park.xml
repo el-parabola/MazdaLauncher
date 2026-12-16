@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:letterSpacing="0.2"
         android:text="PARCHEGGIO"
-        android:textColor="@color/mazda_red"
+        android:textColor="?attr/tAccent"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -22,7 +22,7 @@
         android:ellipsize="end"
         android:fontFamily="sans-serif-light"
         android:singleLine="true"
-        android:textColor="@color/text"
+        android:textColor="?attr/tText"
         android:textSize="30sp" />
 
     <TextView
@@ -32,7 +32,7 @@
         android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@color/text_dim"
+        android:textColor="?attr/tTextDim"
         android:textSize="17sp" />
 
     <LinearLayout
@@ -52,14 +52,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-light"
-                android:textColor="@color/text"
+                android:textColor="?attr/tText"
                 android:textSize="48sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="distanza da qui"
-                android:textColor="@color/text_dim"
+                android:textColor="?attr/tTextDim"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -74,14 +74,14 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-light"
-                android:textColor="@color/text"
+                android:textColor="?attr/tText"
                 android:textSize="48sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="a piedi"
-                android:textColor="@color/text_dim"
+                android:textColor="?attr/tTextDim"
                 android:textSize="14sp" />
         </LinearLayout>
     </LinearLayout>

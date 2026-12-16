@@ -206,8 +206,9 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        setTheme(Themes.style(prefs));
+        super.onCreate(savedInstanceState);
         pm = getPackageManager();
         msm = getSystemService(MediaSessionManager.class);
 
@@ -444,7 +445,7 @@ public class MainActivity extends Activity {
             public void draw(Canvas c, MapView mv, boolean shadow) {
                 if (shadow || navDest == null) return;
                 android.graphics.Point pt = mv.getProjection().toPixels(navDest, null);
-                fillP.setColor(0xFFE0304C);
+                fillP.setColor(Themes.color(MainActivity.this, R.attr.tAccentHi));
                 ringP.setColor(Color.WHITE);
                 c.drawCircle(pt.x, pt.y, dp(12), ringP);
                 c.drawCircle(pt.x, pt.y, dp(9), fillP);
@@ -591,7 +592,7 @@ public class MainActivity extends Activity {
         p.lineTo(s * 0.15f, s * 0.92f);
         p.close();
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-        fill.setColor(0xFFFF3B55);
+        fill.setColor(Themes.color(this, R.attr.tArrow));
         c.drawPath(p, fill);
         Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         stroke.setStyle(Paint.Style.STROKE);
@@ -1018,7 +1019,7 @@ public class MainActivity extends Activity {
         trimIdx = 0;
         if (routeLine != null) map.getOverlays().remove(routeLine);
         routeLine = new Polyline();
-        routeLine.getOutlinePaint().setColor(0xFFE0304C);
+        routeLine.getOutlinePaint().setColor(Themes.color(this, R.attr.tAccentHi));
         routeLine.getOutlinePaint().setStrokeWidth(dp(8));
         routeLine.getOutlinePaint().setStrokeCap(Paint.Cap.ROUND);
         routeLine.setPoints(routePoints(0));
@@ -1197,7 +1198,7 @@ public class MainActivity extends Activity {
         Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
         fill.setColor(Color.WHITE);
         if ("arrive".equals(st.type)) {
-            fill.setColor(0xFFE0304C);
+            fill.setColor(Themes.color(this, R.attr.tAccentHi));
             c.drawCircle(s / 2f, s / 2f, s * 0.26f, fill);
             line.setStrokeWidth(dp(4));
             c.drawCircle(s / 2f, s / 2f, s * 0.26f, line);
@@ -1705,6 +1706,16 @@ public class MainActivity extends Activity {
                         .setPositiveButton("Scarica e installa", (d, w) -> new Updater(this).start())
                         .setNegativeButton("Annulla", null)
                         .show());
+        findViewById(R.id.drawer_theme).setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Tema del launcher")
+                .setSingleChoiceItems(Themes.NAMES, Themes.index(prefs), (d, which) -> {
+                    d.dismiss();
+                    if (which == Themes.index(prefs)) return;
+                    prefs.edit().putString(Themes.PREF, Themes.IDS[which]).apply();
+                    recreate();
+                })
+                .setNegativeButton("Annulla", null)
+                .show());
         grid.setOnItemClickListener((p, v, pos, id) -> { launch(apps.get(pos)); hideDrawer(); });
         grid.setOnItemLongClickListener((p, v, pos, id) -> {
             openAppInfo(apps.get(pos).component.getPackageName());
@@ -1736,7 +1747,7 @@ public class MainActivity extends Activity {
             t.setGravity(android.view.Gravity.CENTER);
             t.setTextSize(15);
             t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            t.setTextColor(getResources().getColor(R.color.text_dim));
+            t.setTextColor(Themes.color(this, R.attr.tTextDim));
             rail.addView(t, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         }
@@ -1748,12 +1759,12 @@ public class MainActivity extends Activity {
             if (ev.getActionMasked() == android.view.MotionEvent.ACTION_UP
                     || ev.getActionMasked() == android.view.MotionEvent.ACTION_CANCEL) {
                 for (int i = 0; i < n; i++) ((TextView) rail.getChildAt(i))
-                        .setTextColor(getResources().getColor(R.color.text_dim));
+                        .setTextColor(Themes.color(this, R.attr.tTextDim));
                 return true;
             }
             for (int i = 0; i < n; i++) ((TextView) rail.getChildAt(i)).setTextColor(
-                    i == idx ? getResources().getColor(R.color.mazda_red)
-                             : getResources().getColor(R.color.text_dim));
+                    i == idx ? Themes.color(this, R.attr.tAccent)
+                             : Themes.color(this, R.attr.tTextDim));
             grid.setSelection(firstPos.get(idx));
             return true;
         });
@@ -1871,8 +1882,8 @@ public class MainActivity extends Activity {
         }
         tabBt.setTextColor(page == 0 ? 0xFFFFFFFF : 0xFF7A8087);
         tabRadio.setTextColor(page == 1 ? 0xFFFFFFFF : 0xFF7A8087);
-        tabBt.setBackgroundResource(page == 0 ? R.drawable.tab_sel : 0);
-        tabRadio.setBackgroundResource(page == 1 ? R.drawable.tab_sel : 0);
+        tabBt.setBackgroundResource(page == 0 ? Themes.res(this, R.attr.dTabSel) : 0);
+        tabRadio.setBackgroundResource(page == 1 ? Themes.res(this, R.attr.dTabSel) : 0);
         updateRadioUi();
     }
 
@@ -2185,7 +2196,7 @@ public class MainActivity extends Activity {
         for (int i = 0; i < pageViews.length; i++) {
             pageViews[i].setVisibility(i == idx ? View.VISIBLE : View.GONE);
             if (tabViews[i] == null) continue; // scheda tolta dal dock
-            tabViews[i].setBackgroundResource(i == idx ? R.drawable.tab_sel : R.drawable.dock_item_bg);
+            tabViews[i].setBackgroundResource(i == idx ? Themes.res(this, R.attr.dTabSel) : Themes.res(this, R.attr.dDock));
             tabViews[i].setAlpha(i == idx ? 1f : 0.65f);
         }
         prefs.edit().putInt("page", idx).apply();
@@ -2718,7 +2729,7 @@ public class MainActivity extends Activity {
                 text = "tra " + mesi + " mesi";
             }
             t.setText(text);
-            int color = days <= 30 ? 0xFFB3112E : (days <= 90 ? 0xFFD9A441 : 0xFF6A9955);
+            int color = days <= 30 ? Themes.color(this, R.attr.tAccent) : (days <= 90 ? 0xFFD9A441 : 0xFF6A9955);
             bar.setProgressTintList(ColorStateList.valueOf(color));
             float used = 1f - Math.max(0, Math.min(365, days)) / 365f;
             bar.setProgress(Math.round(used * 1000));
