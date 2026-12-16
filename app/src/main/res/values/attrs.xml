@@ -1,0 +1,21 @@
+<resources>
+    <attr name="tAccent" format="color" />
+    <attr name="tAccentHi" format="color" />
+    <attr name="tArrow" format="color" />
+    <attr name="tText" format="color" />
+    <attr name="tTextDim" format="color" />
+    <attr name="tIcon" format="color" />
+    <attr name="tLine" format="color" />
+    <attr name="tDrawerBg" format="color" />
+    <attr name="tTrack" format="color" />
+    <attr name="dRoot" format="reference" />
+    <attr name="dPanel" format="reference" />
+    <attr name="dPill" format="reference" />
+    <attr name="dChip" format="reference" />
+    <attr name="dDock" format="reference" />
+    <attr name="dTabSel" format="reference" />
+    <attr name="dSysBtn" format="reference" />
+    <attr name="dPlayRing" format="reference" />
+    <attr name="dDot" format="reference" />
+    <attr name="dArt" format="reference" />
+</resources>

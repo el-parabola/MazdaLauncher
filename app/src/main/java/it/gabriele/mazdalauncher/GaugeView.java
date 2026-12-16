@@ -27,11 +27,11 @@ public class GaugeView extends View {
         arc.setStyle(Paint.Style.STROKE);
         arc.setStrokeWidth(6 * d);
         arc.setStrokeCap(Paint.Cap.ROUND);
-        arc.setColor(0xFFB3112E);
-        valuePaint.setColor(0xFFECEFF1);
+        arc.setColor(Themes.color(c, R.attr.tAccent));
+        valuePaint.setColor(Themes.color(c, R.attr.tText));
         valuePaint.setTextAlign(Paint.Align.CENTER);
         valuePaint.setTextSize(28 * d);
-        unitPaint.setColor(0xFF9AA0A6);
+        unitPaint.setColor(Themes.color(c, R.attr.tTextDim));
         unitPaint.setTextAlign(Paint.Align.CENTER);
         unitPaint.setTextSize(13 * d);
     }

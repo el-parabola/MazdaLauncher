@@ -10,7 +10,7 @@
         android:layout_height="wrap_content"
         android:letterSpacing="0.2"
         android:text="SCADENZE · TOCCA PER IMPOSTARE LA DATA"
-        android:textColor="@color/mazda_red"
+        android:textColor="?attr/tAccent"
         android:textSize="12sp"
         android:textStyle="bold" />
 

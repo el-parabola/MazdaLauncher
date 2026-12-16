@@ -30,7 +30,7 @@ Senza browser sull'autoradio: scarica l'APK sul telefono e passalo all'autoradio
 - **Casa / Lavoro**: al primo tocco ti chiede l'indirizzo. Dopo, il tocco avvia la navigazione e la pressione lunga lo modifica.
 - **"Dove vuoi andare?"**: scrivi o detta la destinazione: il percorso si calcola e la navigazione parte dentro il launcher (frecce, distanza, voce, ricalcolo). Serve internet (hotspot del telefono). Il pulsante a quattro angoli della mappa la porta a schermo intero.
 - **Titolo e copertina del brano**: tocca il riquadro musica e attiva "Mazda Launcher" nell'accesso alle notifiche. Anche senza permesso i tasti ⏮ ⏯ ⏭ funzionano.
-- In "Tutte le app": tocco = apre, pressione lunga = info app.
+- In "Tutte le app": tocco = apre, pressione lunga = info app, pulsante "Tema" = scegli lo stile (Mazda Connect, GTA VI, GTA IV, GTA San Andreas).
 
 ## Aggiornamenti
 Ogni modifica caricata su GitHub ricompila l'APK e aggiorna lo stesso link. La chiave di firma è sempre la stessa, quindi la nuova versione si installa sopra la vecchia senza perdere le impostazioni.

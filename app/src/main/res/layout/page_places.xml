@@ -9,7 +9,7 @@
         android:id="@+id/search2"
         android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:background="@drawable/pill_bg"
+        android:background="?attr/dPill"
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
@@ -20,7 +20,7 @@
         <View
             android:layout_width="10dp"
             android:layout_height="10dp"
-            android:background="@drawable/red_dot" />
+            android:background="?attr/dDot" />
 
         <TextView
             android:layout_width="0dp"
@@ -28,14 +28,14 @@
             android:layout_marginStart="14dp"
             android:layout_weight="1"
             android:text="Dove vuoi andare?"
-            android:textColor="@color/text_dim"
+            android:textColor="?attr/tTextDim"
             android:textSize="17sp" />
 
         <ImageView
             android:layout_width="26dp"
             android:layout_height="26dp"
             android:src="@drawable/ic_search"
-            android:tint="@color/text_dim" />
+            android:tint="?attr/tTextDim" />
 
         <ImageButton
             android:id="@+id/btn_voice2"
@@ -48,7 +48,7 @@
             android:padding="11dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_mic"
-            android:tint="#B3112E" />
+            android:tint="?attr/tAccent" />
     </LinearLayout>
 
     <LinearLayout
@@ -80,7 +80,7 @@
         android:layout_marginTop="16dp"
         android:letterSpacing="0.2"
         android:text="PREFERITI E RECENTI"
-        android:textColor="@color/mazda_red"
+        android:textColor="?attr/tAccent"
         android:textSize="12sp"
         android:textStyle="bold" />
 
@@ -90,7 +90,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:text="Le destinazioni cercate compariranno qui.\nTieni premuta una destinazione per metterla tra i preferiti."
-        android:textColor="@color/text_dim"
+        android:textColor="?attr/tTextDim"
         android:textSize="14sp" />
 
     <LinearLayout

@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/root_bg">
+    android:background="?attr/dRoot">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -25,7 +25,7 @@
                 android:id="@+id/dock_clock"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/dock_item_bg"
+                android:background="?attr/dDock"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_horizontal"
@@ -39,7 +39,7 @@
                     android:fontFamily="sans-serif-light"
                     android:format12Hour="HH:mm"
                     android:format24Hour="HH:mm"
-                    android:textColor="@color/text"
+                    android:textColor="?attr/tText"
                     android:textSize="28sp" />
 
                 <TextClock
@@ -49,7 +49,7 @@
                     android:format24Hour="d MMM"
                     android:letterSpacing="0.05"
                     android:textAllCaps="true"
-                    android:textColor="@color/text_dim"
+                    android:textColor="?attr/tTextDim"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -70,7 +70,7 @@
                 android:layout_height="0dp"
                 android:layout_marginTop="6dp"
                 android:layout_weight="1"
-                android:background="@drawable/panel_bg"
+                android:background="?attr/dPanel"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
                 android:paddingBottom="6dp"
@@ -85,13 +85,13 @@
                     android:padding="8dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_close"
-                    android:tint="@color/text_dim" />
+                    android:tint="?attr/tTextDim" />
 
                 <TextView
                     android:id="@+id/sys_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/mazda_red"
+                    android:textColor="?attr/tAccent"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -100,11 +100,11 @@
                     android:layout_width="56dp"
                     android:layout_height="44dp"
                     android:layout_marginTop="4dp"
-                    android:background="@drawable/sys_btn_bg"
+                    android:background="?attr/dSysBtn"
                     android:clickable="true"
                     android:gravity="center"
                     android:text="+"
-                    android:textColor="@color/text"
+                    android:textColor="?attr/tText"
                     android:textSize="28sp" />
 
                 <it.gabriele.mazdalauncher.VerticalSlider
@@ -119,11 +119,11 @@
                     android:id="@+id/sys_minus"
                     android:layout_width="56dp"
                     android:layout_height="44dp"
-                    android:background="@drawable/sys_btn_bg"
+                    android:background="?attr/dSysBtn"
                     android:clickable="true"
                     android:gravity="center"
                     android:text="−"
-                    android:textColor="@color/text"
+                    android:textColor="?attr/tText"
                     android:textSize="28sp" />
 
                 <ImageButton
@@ -131,11 +131,11 @@
                     android:layout_width="56dp"
                     android:layout_height="44dp"
                     android:layout_marginTop="4dp"
-                    android:background="@drawable/sys_btn_bg"
+                    android:background="?attr/dSysBtn"
                     android:padding="10dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_volume"
-                    android:tint="@color/icon" />
+                    android:tint="?attr/tIcon" />
 
                 <TextView
                     android:id="@+id/sys_hint"
@@ -144,7 +144,7 @@
                     android:gravity="center"
                     android:padding="4dp"
                     android:text="Consenti modifica"
-                    android:textColor="@color/mazda_red"
+                    android:textColor="?attr/tAccent"
                     android:textSize="11sp"
                     android:visibility="gone" />
             </LinearLayout>
@@ -163,7 +163,7 @@
             android:layout_height="match_parent"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:background="@color/line" />
+            android:background="?attr/tLine" />
 
         <!-- Parte alta: mappa + musica -->
         <LinearLayout
@@ -178,7 +178,7 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1.65"
-                android:background="@drawable/panel_bg"
+                android:background="?attr/dPanel"
                 android:orientation="vertical">
 
             <FrameLayout
@@ -226,7 +226,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_margin="16dp"
-                    android:background="@drawable/pill_bg"
+                    android:background="?attr/dPill"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center_vertical"
@@ -237,7 +237,7 @@
                     <View
                         android:layout_width="10dp"
                         android:layout_height="10dp"
-                        android:background="@drawable/red_dot" />
+                        android:background="?attr/dDot" />
 
                     <TextView
                         android:layout_width="0dp"
@@ -245,14 +245,14 @@
                         android:layout_marginStart="14dp"
                         android:layout_weight="1"
                         android:text="Dove vuoi andare?"
-                        android:textColor="@color/text_dim"
+                        android:textColor="?attr/tTextDim"
                         android:textSize="17sp" />
 
                     <ImageView
                         android:layout_width="26dp"
                         android:layout_height="26dp"
                         android:src="@drawable/ic_search"
-                        android:tint="@color/text_dim" />
+                        android:tint="?attr/tTextDim" />
 
                     <ImageButton
                         android:id="@+id/btn_voice"
@@ -265,7 +265,7 @@
                         android:padding="11dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_mic"
-                        android:tint="#B3112E" />
+                        android:tint="?attr/tAccent" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -276,7 +276,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="86dp"
-                    android:background="@drawable/chip_bg"
+                    android:background="?attr/dChip"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="10dp"
@@ -298,7 +298,7 @@
                             android:id="@+id/nav_dist"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:textColor="@color/text"
+                            android:textColor="?attr/tText"
                             android:textSize="30sp"
                             android:textStyle="bold" />
 
@@ -308,7 +308,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:singleLine="true"
-                            android:textColor="@color/text_dim"
+                            android:textColor="?attr/tTextDim"
                             android:textSize="19sp" />
                     </LinearLayout>
                 </LinearLayout>
@@ -319,7 +319,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|start"
                     android:layout_margin="16dp"
-                    android:background="@drawable/chip_bg"
+                    android:background="?attr/dChip"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="18dp"
@@ -332,7 +332,7 @@
                         android:id="@+id/nav_summary"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text"
+                        android:textColor="?attr/tText"
                         android:textSize="19sp" />
 
                     <ImageButton
@@ -345,7 +345,7 @@
                         android:padding="11dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_volume"
-                        android:tint="@color/icon" />
+                        android:tint="?attr/tIcon" />
 
                     <ImageButton
                         android:id="@+id/nav_stop"
@@ -356,7 +356,7 @@
                         android:padding="11dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_close"
-                        android:tint="#FF3B55" />
+                        android:tint="?attr/tArrow" />
                 </LinearLayout>
 
                 <!-- barra di stato percorso -->
@@ -368,7 +368,7 @@
                     android:layout_marginStart="16dp"
                     android:layout_marginTop="16dp"
                     android:layout_marginEnd="16dp"
-                    android:background="@drawable/pill_bg"
+                    android:background="?attr/dPill"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingStart="18dp"
@@ -382,7 +382,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/text"
+                        android:textColor="?attr/tText"
                         android:textSize="16sp" />
 
                     <ImageButton
@@ -393,7 +393,7 @@
                         android:contentDescription="Chiudi percorso"
                         android:padding="8dp"
                         android:src="@drawable/ic_close"
-                        android:tint="@color/text_dim" />
+                        android:tint="?attr/tTextDim" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -402,7 +402,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|start"
                     android:layout_margin="16dp"
-                    android:background="@drawable/chip_bg"
+                    android:background="?attr/dChip"
                     android:orientation="vertical"
                     android:paddingStart="16dp"
                     android:paddingTop="8dp"
@@ -417,14 +417,14 @@
                         android:maxWidth="320dp"
                         android:singleLine="true"
                         android:ellipsize="end"
-                        android:textColor="@color/text"
+                        android:textColor="?attr/tText"
                         android:textSize="17sp" />
 
                     <TextView
                         android:id="@+id/map_city"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_dim"
+                        android:textColor="?attr/tTextDim"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -469,7 +469,7 @@
                 android:layout_height="match_parent"
                 android:layout_marginStart="14dp"
                 android:layout_weight="1"
-                android:background="@drawable/panel_bg"
+                android:background="?attr/dPanel"
                 android:clickable="true"
                 android:focusable="true"
                 android:orientation="vertical"
@@ -525,7 +525,7 @@
                     android:letterSpacing="0.15"
                     android:singleLine="true"
                     android:textAllCaps="true"
-                    android:textColor="@color/mazda_red"
+                    android:textColor="?attr/tAccent"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -541,7 +541,7 @@
                         android:layout_width="150dp"
                         android:layout_height="150dp"
                         android:layout_gravity="center"
-                        android:background="@drawable/art_bg"
+                        android:background="?attr/dArt"
                         android:elevation="6dp"
                         android:scaleType="centerCrop" />
                 </FrameLayout>
@@ -555,7 +555,7 @@
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:textColor="@color/text"
+                    android:textColor="?attr/tText"
                     android:textSize="22sp" />
 
                 <TextView
@@ -566,7 +566,7 @@
                     android:ellipsize="end"
                     android:gravity="center"
                     android:singleLine="true"
-                    android:textColor="@color/text_dim"
+                    android:textColor="?attr/tTextDim"
                     android:textSize="16sp" />
 
                 <ProgressBar
@@ -577,7 +577,7 @@
                     android:layout_marginTop="12dp"
                     android:max="1000"
                     android:progressBackgroundTint="#40FFFFFF"
-                    android:progressTint="@color/mazda_red" />
+                    android:progressTint="?attr/tAccent" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -590,14 +590,14 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:textColor="@color/text_dim"
+                        android:textColor="?attr/tTextDim"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/media_total"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/text_dim"
+                        android:textColor="?attr/tTextDim"
                         android:textSize="13sp" />
                 </LinearLayout>
 
@@ -619,11 +619,11 @@
                         android:layout_height="76dp"
                         android:layout_marginStart="30dp"
                         android:layout_marginEnd="30dp"
-                        android:background="@drawable/play_ring"
+                        android:background="?attr/dPlayRing"
                         android:padding="18dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_play"
-                        android:tint="@color/text" />
+                        android:tint="?attr/tText" />
 
                     <ImageButton
                         android:id="@+id/btn_next"
@@ -646,7 +646,7 @@
                         android:id="@+id/radio_icon"
                         android:layout_width="120dp"
                         android:layout_height="120dp"
-                        android:background="@drawable/art_bg"
+                        android:background="?attr/dArt"
                         android:padding="30dp"
                         android:scaleType="fitCenter"
                         android:src="@drawable/ic_radio"
@@ -661,7 +661,7 @@
                         android:gravity="center"
                         android:singleLine="true"
                         android:text="Radio"
-                        android:textColor="@color/text"
+                        android:textColor="?attr/tText"
                         android:textSize="22sp" />
 
                     <TextView
@@ -671,7 +671,7 @@
                         android:layout_marginTop="2dp"
                         android:gravity="center"
                         android:singleLine="true"
-                        android:textColor="@color/text_dim"
+                        android:textColor="?attr/tTextDim"
                         android:textSize="16sp" />
 
                     <LinearLayout
@@ -692,11 +692,11 @@
                             android:layout_height="76dp"
                             android:layout_marginStart="30dp"
                             android:layout_marginEnd="30dp"
-                            android:background="@drawable/play_ring"
+                            android:background="?attr/dPlayRing"
                             android:padding="18dp"
                             android:scaleType="fitCenter"
                             android:src="@drawable/ic_radio"
-                            android:tint="@color/text" />
+                            android:tint="?attr/tText" />
 
                         <ImageButton
                             android:id="@+id/radio_next"
@@ -715,7 +715,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginStart="121dp"
-        android:background="#F508090B"
+        android:background="?attr/tDrawerBg"
         android:clickable="true"
         android:focusable="true"
         android:orientation="vertical"
@@ -731,7 +731,7 @@
             <View
                 android:layout_width="4dp"
                 android:layout_height="28dp"
-                android:background="@color/mazda_red" />
+                android:background="?attr/tAccent" />
 
             <TextView
                 android:layout_width="0dp"
@@ -740,18 +740,29 @@
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-light"
                 android:text="Tutte le app"
-                android:textColor="@color/text"
+                android:textColor="?attr/tText"
                 android:textSize="28sp" />
+
+            <TextView
+                android:id="@+id/drawer_theme"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:background="?attr/dPill"
+                android:padding="10dp"
+                android:text="Tema"
+                android:textColor="?attr/tTextDim"
+                android:textSize="14sp" />
 
             <TextView
                 android:id="@+id/drawer_update"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="12dp"
-                android:background="@drawable/pill_bg"
+                android:background="?attr/dPill"
                 android:padding="10dp"
                 android:text="Aggiorna launcher"
-                android:textColor="@color/text_dim"
+                android:textColor="?attr/tTextDim"
                 android:textSize="14sp" />
         </LinearLayout>
 
@@ -870,7 +881,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:textColor="#B3112E"
+                android:textColor="?attr/tAccent"
                 android:textSize="20sp"
                 android:visibility="gone" />
         </LinearLayout>

@@ -4,8 +4,106 @@
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
         <item name="android:windowShowWallpaper">false</item>
-        <item name="android:colorAccent">@color/mazda_red</item>
+        <item name="android:colorAccent">#FFB3112E</item>
+        <item name="tAccent">#FFB3112E</item>
+        <item name="tAccentHi">#FFE0304C</item>
+        <item name="tArrow">#FFFF3B55</item>
+        <item name="tText">#FFECEFF1</item>
+        <item name="tTextDim">#FF9AA0A6</item>
+        <item name="tIcon">#FFD7DBDF</item>
+        <item name="tLine">#1FFFFFFF</item>
+        <item name="tDrawerBg">#F508090B</item>
+        <item name="tTrack">#FF3A3D42</item>
+        <item name="dRoot">@drawable/root_bg</item>
+        <item name="dPanel">@drawable/panel_bg</item>
+        <item name="dPill">@drawable/pill_bg</item>
+        <item name="dChip">@drawable/chip_bg</item>
+        <item name="dDock">@drawable/dock_item_bg</item>
+        <item name="dTabSel">@drawable/tab_sel</item>
+        <item name="dSysBtn">@drawable/sys_btn_bg</item>
+        <item name="dPlayRing">@drawable/play_ring</item>
+        <item name="dDot">@drawable/red_dot</item>
+        <item name="dArt">@drawable/art_bg</item>
     </style>
+
+    <style name="ThemeGtaVI" parent="LauncherTheme">
+        <item name="android:windowBackground">#FF090418</item>
+        <item name="android:statusBarColor">#FF090418</item>
+        <item name="android:navigationBarColor">#FF090418</item>
+        <item name="android:colorAccent">#FFFF3E9A</item>
+        <item name="tAccent">#FFFF3E9A</item>
+        <item name="tAccentHi">#FFFF5FA8</item>
+        <item name="tArrow">#FFFFB454</item>
+        <item name="tText">#FFFFF1F7</item>
+        <item name="tTextDim">#FFC4A3D6</item>
+        <item name="tIcon">#FFFFD1E6</item>
+        <item name="tLine">#40FF5FA2</item>
+        <item name="tDrawerBg">#F50A0418</item>
+        <item name="tTrack">#FF3F2A63</item>
+        <item name="dRoot">@drawable/root_bg_vi</item>
+        <item name="dPanel">@drawable/panel_bg_vi</item>
+        <item name="dPill">@drawable/pill_bg_vi</item>
+        <item name="dChip">@drawable/chip_bg_vi</item>
+        <item name="dDock">@drawable/dock_item_bg_vi</item>
+        <item name="dTabSel">@drawable/tab_sel_vi</item>
+        <item name="dSysBtn">@drawable/sys_btn_bg_vi</item>
+        <item name="dPlayRing">@drawable/play_ring_vi</item>
+        <item name="dDot">@drawable/red_dot_vi</item>
+        <item name="dArt">@drawable/art_bg_vi</item>
+    </style>
+
+    <style name="ThemeGtaIV" parent="LauncherTheme">
+        <item name="android:windowBackground">#FF121416</item>
+        <item name="android:statusBarColor">#FF121416</item>
+        <item name="android:navigationBarColor">#FF121416</item>
+        <item name="android:colorAccent">#FFF0A020</item>
+        <item name="tAccent">#FFF0A020</item>
+        <item name="tAccentHi">#FFF5B83D</item>
+        <item name="tArrow">#FFFFC857</item>
+        <item name="tText">#FFE6E6E6</item>
+        <item name="tTextDim">#FF8E9AA3</item>
+        <item name="tIcon">#FFCFD6DA</item>
+        <item name="tLine">#33FFFFFF</item>
+        <item name="tDrawerBg">#F5101214</item>
+        <item name="tTrack">#FF3A3F44</item>
+        <item name="dRoot">@drawable/root_bg_iv</item>
+        <item name="dPanel">@drawable/panel_bg_iv</item>
+        <item name="dPill">@drawable/pill_bg_iv</item>
+        <item name="dChip">@drawable/chip_bg_iv</item>
+        <item name="dDock">@drawable/dock_item_bg_iv</item>
+        <item name="dTabSel">@drawable/tab_sel_iv</item>
+        <item name="dSysBtn">@drawable/sys_btn_bg_iv</item>
+        <item name="dPlayRing">@drawable/play_ring_iv</item>
+        <item name="dDot">@drawable/red_dot_iv</item>
+        <item name="dArt">@drawable/art_bg_iv</item>
+    </style>
+
+    <style name="ThemeGtaSA" parent="LauncherTheme">
+        <item name="android:windowBackground">#FF0A0A06</item>
+        <item name="android:statusBarColor">#FF0A0A06</item>
+        <item name="android:navigationBarColor">#FF0A0A06</item>
+        <item name="android:colorAccent">#FF3FA34D</item>
+        <item name="tAccent">#FF3FA34D</item>
+        <item name="tAccentHi">#FF5CC96B</item>
+        <item name="tArrow">#FFFF9A2E</item>
+        <item name="tText">#FFF3E9C6</item>
+        <item name="tTextDim">#FFA89F7A</item>
+        <item name="tIcon">#FFE6DDB0</item>
+        <item name="tLine">#40C8B97A</item>
+        <item name="tDrawerBg">#F50A0A06</item>
+        <item name="tTrack">#FF3A3626</item>
+        <item name="dRoot">@drawable/root_bg_sa</item>
+        <item name="dPanel">@drawable/panel_bg_sa</item>
+        <item name="dPill">@drawable/pill_bg_sa</item>
+        <item name="dChip">@drawable/chip_bg_sa</item>
+        <item name="dDock">@drawable/dock_item_bg_sa</item>
+        <item name="dTabSel">@drawable/tab_sel_sa</item>
+        <item name="dSysBtn">@drawable/sys_btn_bg_sa</item>
+        <item name="dPlayRing">@drawable/play_ring_sa</item>
+        <item name="dDot">@drawable/red_dot_sa</item>
+        <item name="dArt">@drawable/art_bg_sa</item>
+    </style>
+
 
     <style name="Chip">
         <item name="android:layout_width">wrap_content</item>
@@ -22,7 +120,7 @@
     <style name="ChipIcon">
         <item name="android:layout_width">22dp</item>
         <item name="android:layout_height">22dp</item>
-        <item name="android:tint">@color/icon</item>
+        <item name="android:tint">?attr/tIcon</item>
     </style>
 
     <style name="ChipText">
@@ -32,7 +130,7 @@
         <item name="android:maxWidth">220dp</item>
         <item name="android:singleLine">true</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:textColor">@color/text</item>
+        <item name="android:textColor">?attr/tText</item>
         <item name="android:textSize">15sp</item>
     </style>
 
@@ -42,7 +140,7 @@
         <item name="android:background">@drawable/chip_bg</item>
         <item name="android:padding">11dp</item>
         <item name="android:scaleType">fitCenter</item>
-        <item name="android:tint">@color/icon</item>
+        <item name="android:tint">?attr/tIcon</item>
     </style>
 
     <style name="MediaButton">
@@ -51,6 +149,6 @@
         <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
         <item name="android:padding">12dp</item>
         <item name="android:scaleType">fitCenter</item>
-        <item name="android:tint">@color/text</item>
+        <item name="android:tint">?attr/tText</item>
     </style>
 </resources>

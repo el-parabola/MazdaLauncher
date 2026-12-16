@@ -37,17 +37,17 @@ public class VerticalSlider extends View {
         float cx = w / 2f, tw = 7 * d;        // metà larghezza barra
         float y = bottom - (bottom - top) * progress / max;
         paint.setStyle(Paint.Style.FILL);
-        paint.setColor(0xFF3A3D42);
+        paint.setColor(Themes.color(getContext(), R.attr.tTrack));
         rect.set(cx - tw / 2, top, cx + tw / 2, bottom);
         cv.drawRoundRect(rect, tw, tw, paint);
-        paint.setColor(0xFFB3112E);
+        paint.setColor(Themes.color(getContext(), R.attr.tAccent));
         rect.set(cx - tw / 2, y, cx + tw / 2, bottom);
         cv.drawRoundRect(rect, tw, tw, paint);
-        paint.setColor(0xFFECEFF1);
+        paint.setColor(Themes.color(getContext(), R.attr.tText));
         cv.drawCircle(cx, y, thumb, paint);
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(3 * d);
-        paint.setColor(0xFFB3112E);
+        paint.setColor(Themes.color(getContext(), R.attr.tAccent));
         cv.drawCircle(cx, y, thumb - 1.5f * d, paint);
     }
 
