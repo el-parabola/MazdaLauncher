@@ -171,7 +171,8 @@ public class MainActivity extends Activity {
     private boolean radioSel;
     private String selPkg;
     private ImageView radioIcon;
-    private android.view.GestureDetector swipeDetector;
+    private float swipeX0, swipeY0;
+    private boolean swipeTracking;
 
     private final MediaSessionManager.OnActiveSessionsChangedListener sessionsListener =
             this::onSessionsChanged;
@@ -1837,35 +1838,35 @@ public class MainActivity extends Activity {
         mediaRadio.setOnLongClickListener(pick);
         radioIcon.setOnLongClickListener(pick);
         findViewById(R.id.radio_open).setOnLongClickListener(pick);
-        swipeDetector = new android.view.GestureDetector(this,
-                new android.view.GestureDetector.SimpleOnGestureListener() {
-            @Override public boolean onFling(MotionEvent a, MotionEvent b, float vx, float vy) {
-                if (a == null || b == null) return false;
-                float dx = b.getX() - a.getX(), dy = b.getY() - a.getY();
-                if (Math.abs(dx) > dp(70) && Math.abs(dx) > Math.abs(dy) * 1.5f) {
-                    int n = mediaPageCount();
-                    int target = mediaPageIndex() + (dx < 0 ? 1 : -1);
-                    if (target >= 0 && target < n) showMediaPage(target, true);
-                }
-                return false;
-            }
-        });
         radioSel = prefs.getBoolean("media_radio", false);
         selPkg = prefs.getString("media_pkg", null);
         showMediaPage(mediaPageIndex(), false);
     }
 
-    /** Gli scorrimenti sulla card cambiano fonte, senza togliere i tocchi ai pulsanti. */
+    /** Gli scorrimenti sulla card cambiano fonte; il gesto non diventa mai un tocco (niente apertura app). */
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (swipeDetector != null && mediaPanelView != null
-                && mediaPanelView.getVisibility() == View.VISIBLE) {
-            int[] loc = new int[2];
-            mediaPanelView.getLocationOnScreen(loc);
-            float x = ev.getRawX(), y = ev.getRawY();
-            boolean inside = x >= loc[0] && x <= loc[0] + mediaPanelView.getWidth()
-                    && y >= loc[1] && y <= loc[1] + mediaPanelView.getHeight();
-            if (inside) swipeDetector.onTouchEvent(ev);
+        if (mediaPanelView != null && mediaPanelView.getVisibility() == View.VISIBLE) {
+            int act = ev.getActionMasked();
+            if (act == MotionEvent.ACTION_DOWN) {
+                int[] loc = new int[2];
+                mediaPanelView.getLocationOnScreen(loc);
+                float x = ev.getRawX(), y = ev.getRawY();
+                swipeTracking = x >= loc[0] && x <= loc[0] + mediaPanelView.getWidth()
+                        && y >= loc[1] && y <= loc[1] + mediaPanelView.getHeight();
+                swipeX0 = x;
+                swipeY0 = y;
+            } else if (swipeTracking && act == MotionEvent.ACTION_UP) {
+                swipeTracking = false;
+                float dx = ev.getRawX() - swipeX0, dy = ev.getRawY() - swipeY0;
+                if (Math.abs(dx) > dp(50) && Math.abs(dx) > Math.abs(dy) * 1.2f) {
+                    int target = mediaPageIndex() + (dx < 0 ? 1 : -1);
+                    if (target >= 0 && target < mediaPageCount()) showMediaPage(target, true);
+                    ev.setAction(MotionEvent.ACTION_CANCEL);
+                }
+            } else if (act == MotionEvent.ACTION_CANCEL) {
+                swipeTracking = false;
+            }
         }
         return super.dispatchTouchEvent(ev);
     }
