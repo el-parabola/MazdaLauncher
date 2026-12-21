@@ -63,3 +63,4 @@ Launcher Android personalizzato per l'autoradio Android della Mazda 2 (2019, 1.5
 
 ## Foto dell'autoradio (`foto/`)
 - `foto/headunit_reloaded_wireless_errore.jpg` (2026-12-21): Headunit Reloaded (v9.0.1, installata sull'unità) in modalità Wireless: "Nessuna risposta da Nothing Phone (3a) di Gabriele. Assicurati che Android Auto wireless sia attivo sul telefono". Il telefono dell'utente è un **Nothing Phone (3a)**. Android Auto è un'idea alternativa alla navigazione integrata: la navigazione del telefono è giudicata migliore. Z-Link 5 non permetteva di cambiare la risoluzione. La banda verde nella foto è un artefatto dello schermo/foto.
+- `foto/headunit_reloaded_funziona.jpg` (2026-12-21): **Android Auto wireless funziona** con Headunit Reloaded sull'unità, via hotspot del telefono con "server unità principale" avviato (Nothing Phone 3a). Problema rimasto: interfaccia troppo grande (da regolare DPI/risoluzione) e bordi neri ai lati.
