@@ -2028,6 +2028,8 @@ public class MainActivity extends Activity {
     }
 
     private void updateMediaUi() {
+        View ss = findViewById(R.id.screensaver);
+        if (ss != null && ss.getVisibility() == View.VISIBLE) updateScreensaverInfo();
         if (mediaTitle == null) return;
         if (controller == null) {
             boolean access = hasNotificationAccess();
