@@ -732,6 +732,17 @@
                 android:textSize="14sp" />
 
             <TextView
+                android:id="@+id/drawer_diag"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:background="?attr/dPill"
+                android:padding="10dp"
+                android:text="Diagnostica"
+                android:textColor="?attr/tTextDim"
+                android:textSize="14sp" />
+
+            <TextView
                 android:id="@+id/drawer_update"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
