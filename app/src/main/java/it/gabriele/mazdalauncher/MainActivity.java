@@ -210,6 +210,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
+        Diag.init(this);
+        Diag.log("AVVIO", "launcher aperto, Android " + android.os.Build.VERSION.RELEASE);
         setTheme(Themes.style(prefs));
         super.onCreate(savedInstanceState);
         pm = getPackageManager();
@@ -991,6 +993,7 @@ public class MainActivity extends Activity {
                     break;
                 } catch (Exception e) {
                     err = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                    Diag.log("ROUTE", ep[0].split("/")[2] + ": " + err);
                     if ("NoRoute".equals(err)) break; // il server risponde: inutile riprovare altrove
                 }
             }
@@ -1709,6 +1712,7 @@ public class MainActivity extends Activity {
                         .setPositiveButton("Scarica e installa", (d, w) -> new Updater(this).start())
                         .setNegativeButton("Annulla", null)
                         .show());
+        findViewById(R.id.drawer_diag).setOnClickListener(v -> showDiag());
         findViewById(R.id.drawer_theme).setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Tema del launcher")
                 .setSingleChoiceItems(Themes.NAMES, Themes.index(prefs), (d, which) -> {
@@ -1724,6 +1728,29 @@ public class MainActivity extends Activity {
             openAppInfo(apps.get(pos).component.getPackageName());
             return true;
         });
+    }
+
+    /** Report diagnostico a schermo; sullo stesso hotspot si legge anche dal telefono (porta 8080). */
+    private void showDiag() {
+        final Diag.Server server = new Diag.Server(this);
+        boolean web = server.start();
+        android.widget.ScrollView sv = new android.widget.ScrollView(this);
+        TextView tv = new TextView(this);
+        tv.setTypeface(android.graphics.Typeface.MONOSPACE);
+        tv.setTextSize(12);
+        tv.setPadding(24, 16, 24, 16);
+        tv.setTextIsSelectable(true);
+        tv.setText((web ? "Dal telefono (stesso hotspot) apri: http://<IP>:" + Diag.PORT
+                + "  con IP tra questi: " + Diag.localIps() + "\n\n" : "Server web non avviato.\n\n")
+                + Diag.report(this));
+        sv.addView(tv);
+        new AlertDialog.Builder(this)
+                .setTitle("Diagnostica")
+                .setView(sv)
+                .setPositiveButton("Chiudi", null)
+                .setNeutralButton("Cancella registro", (d, w) -> Diag.clear())
+                .setOnDismissListener(d -> server.stop())
+                .show();
     }
 
     private static char letterOf(String label) {

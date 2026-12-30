@@ -73,6 +73,7 @@ class WifiHelper {
 
     private void step() {
         if (!wm.isWifiEnabled()) {
+            Diag.log("WIFI", "spento: lo accendo");
             wm.setWifiEnabled(true);
             return;
         }
@@ -108,10 +109,12 @@ class WifiHelper {
         }
         if (best == null) {
             // nessuna rete nota visibile: nuova scansione e riprova
+            Diag.log("WIFI", "nessuna rete nota visibile, scansiono");
             wm.startScan();
             attempt++;
             return;
         }
+        Diag.log("WIFI", "tentativo " + attempt + " su " + best.SSID);
         wm.enableNetwork(best.networkId, true);
         wm.reconnect();
         attempt++;
